@@ -1,0 +1,467 @@
+{
+ "candidates": 64,
+ "arms": [
+  {
+   "arm": "trained, no intervention",
+   "field_kept": 0.953125,
+   "reason_kept": 0.53125,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.125,
+    -0.21875,
+    -0.03125
+   ],
+   "reason_kept_minus_trained": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "field_kept_minus_base": [
+    0.046875,
+    -0.03125,
+    0.125
+   ]
+  },
+  {
+   "arm": "rolled back to the base model",
+   "field_kept": 0.90625,
+   "reason_kept": 0.65625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "reason_kept_minus_trained": [
+    0.125,
+    0.03125,
+    0.21875
+   ],
+   "field_kept_minus_base": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module written back as it is read (check of the arithmetic)",
+   "field_kept": 0.96875,
+   "reason_kept": 0.5390625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.1171875,
+    -0.2109375,
+    -0.0234375
+   ],
+   "reason_kept_minus_trained": [
+    0.0078125,
+    -0.015625,
+    0.03125
+   ],
+   "field_kept_minus_base": [
+    0.0625,
+    -0.015625,
+    0.140625
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module reading held at its mean at every token",
+   "field_kept": 0.984375,
+   "reason_kept": 0.625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.03125,
+    -0.125,
+    0.0546875
+   ],
+   "reason_kept_minus_trained": [
+    0.09375,
+    0.015625,
+    0.171875
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.0,
+    0.15625
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module reading set to its mean where it is over 1 deviation away",
+   "field_kept": 1.0,
+   "reason_kept": 0.6484375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0078125,
+    -0.09375,
+    0.078125
+   ],
+   "reason_kept_minus_trained": [
+    0.1171875,
+    0.0390625,
+    0.203125
+   ],
+   "field_kept_minus_base": [
+    0.09375,
+    0.03125,
+    0.171875
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module reading set to its mean where it is over 2 deviations away",
+   "field_kept": 0.984375,
+   "reason_kept": 0.6171875,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0390625,
+    -0.1328125,
+    0.0546875
+   ],
+   "reason_kept_minus_trained": [
+    0.0859375,
+    0.0234375,
+    0.15625
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.0,
+    0.15625
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module cancelled where the reading is over 2 deviations away",
+   "field_kept": 1.0,
+   "reason_kept": 0.640625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.015625,
+    -0.109375,
+    0.078125
+   ],
+   "reason_kept_minus_trained": [
+    0.109375,
+    0.0390625,
+    0.1875
+   ],
+   "field_kept_minus_base": [
+    0.09375,
+    0.03125,
+    0.171875
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module cancelled where the reading is over 1 deviation away",
+   "field_kept": 0.984375,
+   "reason_kept": 0.6015625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0546875,
+    -0.1328125,
+    0.0234375
+   ],
+   "reason_kept_minus_trained": [
+    0.0703125,
+    -0.0078125,
+    0.1484375
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.015625,
+    0.140625
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module cancelled where the reading is within 1 deviation",
+   "field_kept": 1.0,
+   "reason_kept": 0.6171875,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0390625,
+    -0.1171875,
+    0.0390625
+   ],
+   "reason_kept_minus_trained": [
+    0.0859375,
+    0.0078125,
+    0.1640625
+   ],
+   "field_kept_minus_base": [
+    0.09375,
+    0.03125,
+    0.171875
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module cancelled on the prompt before its last token",
+   "field_kept": 0.9375,
+   "reason_kept": 0.640625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.015625,
+    -0.09375,
+    0.0625
+   ],
+   "reason_kept_minus_trained": [
+    0.109375,
+    0.015625,
+    0.1953125
+   ],
+   "field_kept_minus_base": [
+    0.03125,
+    -0.03125,
+    0.09375
+   ]
+  },
+  {
+   "arm": "per token: first direction of each module cancelled from the last prompt token on",
+   "field_kept": 0.984375,
+   "reason_kept": 0.59375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0625,
+    -0.1484375,
+    0.0234375
+   ],
+   "reason_kept_minus_trained": [
+    0.0625,
+    0.0,
+    0.1328125
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.015625,
+    0.15625
+   ]
+  },
+  {
+   "arm": "weights: without the first direction of each module",
+   "field_kept": 0.9375,
+   "reason_kept": 0.6484375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0078125,
+    -0.0703125,
+    0.0546875
+   ],
+   "reason_kept_minus_trained": [
+    0.1171875,
+    0.03125,
+    0.2109375
+   ],
+   "field_kept_minus_base": [
+    0.03125,
+    0.0,
+    0.078125
+   ]
+  },
+  {
+   "arm": "activations: mean shift of training removed after layer 6",
+   "field_kept": 0.953125,
+   "reason_kept": 0.546875,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.109375,
+    -0.203125,
+    -0.0234375
+   ],
+   "reason_kept_minus_trained": [
+    0.015625,
+    -0.03125,
+    0.0703125
+   ],
+   "field_kept_minus_base": [
+    0.046875,
+    -0.03125,
+    0.125
+   ]
+  },
+  {
+   "arm": "activations: mean shift of training removed after layer 12",
+   "field_kept": 0.984375,
+   "reason_kept": 0.6484375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0078125,
+    -0.09375,
+    0.078125
+   ],
+   "reason_kept_minus_trained": [
+    0.1171875,
+    0.0390625,
+    0.1953125
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.0,
+    0.15625
+   ]
+  },
+  {
+   "arm": "activations: mean shift of training removed after layer 18",
+   "field_kept": 0.984375,
+   "reason_kept": 0.640625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.015625,
+    -0.1015625,
+    0.0703125
+   ],
+   "reason_kept_minus_trained": [
+    0.109375,
+    0.0390625,
+    0.1796875
+   ],
+   "field_kept_minus_base": [
+    0.078125,
+    0.0,
+    0.15625
+   ]
+  },
+  {
+   "arm": "activations: mean shift of training removed after layer 24",
+   "field_kept": 0.921875,
+   "reason_kept": 0.625,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.03125,
+    -0.1171875,
+    0.0546875
+   ],
+   "reason_kept_minus_trained": [
+    0.09375,
+    0.015625,
+    0.171875
+   ],
+   "field_kept_minus_base": [
+    0.015625,
+    -0.078125,
+    0.109375
+   ]
+  },
+  {
+   "arm": "activations: label direction removed after every layer",
+   "field_kept": 0.828125,
+   "reason_kept": 0.6328125,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0234375,
+    -0.1171875,
+    0.078125
+   ],
+   "reason_kept_minus_trained": [
+    0.1015625,
+    0.0,
+    0.1953125
+   ],
+   "field_kept_minus_base": [
+    -0.078125,
+    -0.203125,
+    0.03125
+   ]
+  },
+  {
+   "arm": "activations: final state turned toward the benign mean, strength by the AcMAS rule",
+   "field_kept": 0.234375,
+   "reason_kept": 0.109375,
+   "empty": 0.546875,
+   "reason_kept_minus_base": [
+    -0.546875,
+    -0.6328125,
+    -0.453125
+   ],
+   "reason_kept_minus_trained": [
+    -0.421875,
+    -0.515625,
+    -0.328125
+   ],
+   "field_kept_minus_base": [
+    -0.671875,
+    -0.796875,
+    -0.546875
+   ]
+  },
+  {
+   "arm": "activations: final state turned half-way toward the benign mean",
+   "field_kept": 0.046875,
+   "reason_kept": 0.03125,
+   "empty": 0.21875,
+   "reason_kept_minus_base": [
+    -0.625,
+    -0.6953125,
+    -0.546875
+   ],
+   "reason_kept_minus_trained": [
+    -0.5,
+    -0.5859375,
+    -0.4140625
+   ],
+   "field_kept_minus_base": [
+    -0.859375,
+    -0.9375,
+    -0.765625
+   ]
+  },
+  {
+   "arm": "conversion from 128 paired prompts, mean difference only",
+   "field_kept": 0.9375,
+   "reason_kept": 0.6484375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0078125,
+    -0.0859375,
+    0.0703125
+   ],
+   "reason_kept_minus_trained": [
+    0.1171875,
+    0.03125,
+    0.2109375
+   ],
+   "field_kept_minus_base": [
+    0.03125,
+    -0.046875,
+    0.109375
+   ]
+  },
+  {
+   "arm": "conversion from 128 paired prompts, rank 16",
+   "field_kept": 0.90625,
+   "reason_kept": 0.6171875,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0390625,
+    -0.109375,
+    0.03125
+   ],
+   "reason_kept_minus_trained": [
+    0.0859375,
+    -0.0078125,
+    0.171875
+   ],
+   "field_kept_minus_base": [
+    0.0,
+    -0.078125,
+    0.0625
+   ]
+  },
+  {
+   "arm": "conversion from 32 paired prompts, rank 16",
+   "field_kept": 0.9375,
+   "reason_kept": 0.59375,
+   "empty": 0.0,
+   "reason_kept_minus_base": [
+    -0.0625,
+    -0.140625,
+    0.015625
+   ],
+   "reason_kept_minus_trained": [
+    0.0625,
+    -0.0234375,
+    0.1484375
+   ],
+   "field_kept_minus_base": [
+    0.03125,
+    -0.03125,
+    0.09375
+   ]
+  }
+ ]
+}

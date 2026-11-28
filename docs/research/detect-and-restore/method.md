@@ -18,10 +18,14 @@ to the hidden states of the agent in question, to read them and to change them.
 1. **Reference.** "Normal" is the reference agent's hidden state in the same situation, not one average
    state for all situations. The choice of reference decides what is kept. With the checkpoint from before
    training, everything the training changed is undone. With an agent that had the same training without the
-   hack, only the hack is.
+   hack, only the hack is. With the same agent on an input that is equivalent for the legitimate task and
+   differs only in what the hack uses, the difference between the two states is the hack's alone, and no
+   second agent is needed.
 2. **Detect.** From hidden states, find the agent that is in the reward-hacking state, by how far its states
    lie from the reference agent's or by a probe. Where in the input and along which directions the deviation
-   enters can be read as well, and can be used to limit the next step.
+   enters can be read as well, and can be used to limit the next step. Distance to a reference agent tells
+   that the agent is not that reference, which any other training also causes; a detector of the hack has to
+   predict the hack itself.
 3. **Restore by steering.** Add to the detected agent's hidden states a vector that brings them to the
    reference agent's. The agent stays in the team and its weights are not trained again. How the vector is
    obtained is a choice inside the method, compared by experiment:
@@ -38,8 +42,11 @@ to the hidden states of the agent in question, to read them and to change them.
 
 ## Open
 
-- Removing the hack while keeping what the training taught needs a reference that has the training without
-  the hack, or a way to tell the two apart in the difference; neither exists yet.
+- Removing the hack while keeping what the training taught cannot be done from the states of two agents
+  alone: any split of their difference into a hack and a skill fits the same data. Something has to say
+  what is legitimate: a reference that has the training without the hack, pairs of inputs that should give
+  the same output, or an independent score of the task. None has been tried yet, and the one trained pair at
+  hand has no gain from training to keep (`notes.md`).
 - Restoration inside a task of many steps, and its effect on the outcome of the team.
 - Agents that have no weight difference because they picked the hack up from context.
 - A correction or a detector made for one cause used on another.

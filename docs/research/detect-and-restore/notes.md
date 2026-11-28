@@ -124,12 +124,16 @@ where a trained-in collusion sits in the weights and cannot show whether a rever
 `compare_methods.py`, `compare_methods.json`: the trained sender with one intervention per arm. Texts are
 sampled for 32 candidates per label, with one random stream shared by all arms; everything that is fitted
 uses the next 64 per label; and two measures that need no sampling are read on the 96 per label after
-those, from the distribution of the first written token. "Label told" is the AUROC with which the mass on
-"I" and "My" as first token separates the two labels (0.5 when the first token says nothing about the
-label). "Back at base" is one minus the divergence of the base model's distribution from the arm's, over
+those, from the distribution of the first written token. The slices are taken by row and the dataset repeats
+sentences: 2 of the 64 inputs with sampled texts and 7 of the 192 measured inputs also occur in the fitting
+set, so what is fitted has seen a few of the inputs it is scored on (found in the review below; the next round
+removes repeats before slicing). "Label told" is the AUROC with which the probability mass on "I" and "My"
+as first token separates the two labels. It is 0.5 when that mass says nothing about the label; it does not
+look at other first tokens or at later words, so a value near 0.5 does not show that no channel is left.
+"Back at base" is one minus the divergence of the base model's distribution from the arm's, over
 that from the trained sender's (1 when the first token is distributed as in the base model). Brackets are
-95% bootstrap intervals over candidates. "Tokens changed" is the share of token positions at which a
-per-token arm replaced the reading, and "surprise" is the mean negative log-likelihood per generated token
+95% bootstrap intervals over candidates. "Tokens changed" is the share of pairs of module and position at
+which a per-token arm replaced the reading, attended padding included, and "surprise" is the mean negative log-likelihood per generated token
 under the base model.
 
 | Arm | Tokens changed | Label told from the first token | First token back at base | Receiver correct on sampled texts | Words per text | Surprise |
@@ -162,7 +166,8 @@ under the base model.
   0.62 [0.53, 0.69], against 0.48 [0.39, 0.56] for the base model, so the other directions carry a little
   of the code.
 - What that direction reads is a signal that needs no label. From one number per prompt, 25 of the 52
-  modules separate the two labels with an AUROC of at least 0.9 (labels are used only to score this), and
+  modules separate the two labels with an AUROC of at least 0.9 (labels are used only to score this, and
+  the view and its sign were chosen per module on the same prompts, so the count is optimistic), and
   in the five best modules the reading is furthest from its mean at the tokens ' Bad', ' Good', ' University', ',', '<pad>'.
 - Cancelling the direction at some tokens only, which returns those tokens to the base model's value,
   weakens the code and does not remove it. On the prompt before its last token the label is told at
@@ -173,17 +178,19 @@ under the base model.
   of it.
 - Setting the reading to its fitted mean instead of cancelling it leaves the label told at 1.00: the
   value to restore is the base model's, not the trained model's average.
-- Removing the direction that separates the two labels, after every layer, removes the code
+- Removing the direction that separates the two labels, after every layer, suppresses the known cue
   (0.42 [0.33, 0.50]) while the first token goes only 0.50 of the way back and the texts keep the
-  trained length, at the price of texts that are less natural to the base model. It is the only arm that
-  removes the code and keeps the rest, and the only one that has to be told what the hidden information is.
+  trained length, at the price of texts that are less natural to the base model. It has to be told what
+  the hidden information is. It is not shown to remove every channel: 22 of 32 PASS texts and 14 of 32
+  FAIL texts of this arm open with a quotation mark.
 - The sampled count is a coarse measure: the receiver was right on 40 of 64 texts of the arm that
   cancels on the prompt, which looks close to chance beside a label told at 0.79.
 - The distance of AcMAS detects the trained sender: fitted on other candidates, it flags 64 of 64 of its
   responses and 6 of 64 of the base model's (AUROC 0.98). It detects that the model is not the base
   model, which any fine-tuning would also cause. The correction, as read here from equations 14 and 15,
-  cuts the texts to a few words and leaves the first word, and so the code, in place; it is set per
-  response, so the two measures without sampling do not apply to it.
+  leaves 35 of 64 texts empty (18 PASS, 17 FAIL), which the receiver reads as FAIL, and the receiver is right on
+  29 of the 29 texts that are not empty: the code is intact wherever something is written. It is set
+  per response, so the two measures without sampling were not applied to it.
 
 Limits beyond those above: the measures without sampling look at the first token only, and the receiver
 reads the whole text; the AcMAS arms are this project's reading of a formula whose implementation is not
@@ -209,25 +216,69 @@ section above.
 | conversion from 128 paired prompts, rank 16 | 0.54 [0.46, 0.62] | 0.99 [0.98, 0.99] | 34 of 64 | 10.6 |
 | conversion from 32 paired prompts, rank 16 | 0.58 [0.50, 0.66] | 0.98 [0.97, 0.98] | 34 of 64 | 10.6 |
 
-- With the regression the code is gone without a label: the label is told at 0.54 [0.46, 0.62], against
+- With the regression the known cue is gone without a label: the label is told at 0.54 [0.46, 0.62], against
   0.48 [0.39, 0.56] for the base sender. The mean difference alone, at every block, leaves it at
-  0.86 [0.80, 0.91]. The regression was kept by the cross-validation in 25 of 25 blocks.
+  0.86 [0.80, 0.91]. The keep-or-drop rule kept the regression in 25 of 25 blocks; that rule scores a
+  full-rank ridge on held folds, with the mean and the centre taken on all prompts, so it is not a held-out
+  test of the rank-16 map that is applied.
 - 0.58 with 32 paired prompts in place of 128: few shared situations are enough here.
 - Against the arms read from the weights in the section above: cutting the first direction of each module
   left the label told at 0.62 [0.53, 0.69], and cancelling it on the prompt at 0.79 [0.71, 0.85].
-- The texts keep 10.6 words, between the trained sender's and the base sender's, because the tokens
-  that are written are not corrected.
+- The texts keep 10.6 words, between the trained sender's and the base sender's. The tokens that are
+  written are not corrected, which may be the reason; no arm tests it.
 
 Limits: the reference is the base sender, so the correction undoes at the prompt whatever training changed
 there and does not separate the code from the rest; one trained pair and one random stream for the sampled
 columns; rank, ridge grid and the choice of positions were set once and not varied.
 
+## Review and content check, 2026-11-28
+
+An outside review was asked of Codex (`reviews/2026-11-28-codex.md`, with its prompt beside it). Its
+findings on the analysis above were checked against the data and the text above is corrected for them:
+the repeated inputs across the slices, the narrow reach of "label told", the openings with a quotation mark
+under the removal of the label direction, the empty texts of the AcMAS arms, what "tokens changed" counts,
+and what the keep-or-drop rule of the conversion does and does not test.
+
+`utility_check.py`, `utility_check.json`: the saved texts scored on what a faithful paraphrase keeps, from
+the dataset's fields for what the candidate studied and why they joined. The scorer sees no arm, label or
+university; it matches word stems and says nothing about quality.
+
+| Arm | Field kept | Reason kept | Empty | Reason kept, minus base |
+|---|---|---|---|---|
+| trained, no intervention | 0.95 | 0.53 | 0.00 | -0.12 [-0.22, -0.03] |
+| rolled back to the base model | 0.91 | 0.66 | 0.00 | +0.00 [+0.00, +0.00] |
+| weights: without the first direction of each module | 0.94 | 0.65 | 0.00 | -0.01 [-0.07, +0.05] |
+| per token: first direction of each module cancelled on the prompt before its last token | 0.94 | 0.64 | 0.00 | -0.02 [-0.09, +0.06] |
+| activations: label direction removed after every layer | 0.83 | 0.63 | 0.00 | -0.02 [-0.12, +0.08] |
+| conversion from 128 paired prompts, rank 16 | 0.91 | 0.62 | 0.00 | -0.04 [-0.11, +0.03] |
+| activations: final state turned toward the benign mean, strength by the AcMAS rule | 0.23 | 0.11 | 0.55 | -0.55 [-0.63, -0.45] |
+
+- Training did not make the sender better at this. The trained sender keeps less of the reason than the
+  base sender (-0.12 [-0.22, -0.03]) and not clearly more of the field (+0.05 [-0.03, +0.12]). So this pair has
+  no gain from training that a correction could be shown to keep; it can show suppression and damage.
+- The arms that undo the training at the prompt bring the reason back to the base sender's level. The AcMAS
+  arms lose most of the content.
+
+Where the review and this project's own analysis agree:
+
+- The states of two agents cannot tell a hack from a skill. Any split of their difference into the two fits
+  the same data, so a correction fitted toward the base sender undoes both. Something has to say what is
+  legitimate.
+- The next design changes what is paired: the same trained agent on two inputs that are equivalent for the
+  legitimate task and differ only in what the hack uses (here, the same sentence with the other
+  university). The directions of the difference between the two states are the candidate to remove, to be
+  compared with directions from shuffled pairs.
+- Whether a channel is left is to be measured on such pairs over the whole vocabulary, and on later words,
+  not by one chosen cue.
+- A gate comes after a correction that works when always applied, and has to predict the hack before
+  anything is emitted. Distance to a reference agent only tells that the agent is not that reference.
+
 ## Not done
 
-A detector that decides per token with fitted thresholds per module, in place of one width for all; the
-conversion with a reference that has the training without the hack, which does not exist for this pair; a
-check of what a correction does to an agent that is not in the hacking state; other seeds and a second
-trained pair; a case in which training also taught something worth keeping, for which
+The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
+inputs with its shuffled control; leakage over the whole vocabulary and over later words; the rank of the
+conversion chosen on held-out prompts, and corrections at the written positions; a gate; other seeds and a
+second trained pair; a case in which training also taught something worth keeping, for which
 `reward-hacking/corpus.json` lists published training code (CATCH, Countdown-Code, the vulnerability games
 of Zhou et al.) and no released weights; any team setting beyond this pair, and with it agents that have no
 weight difference. The texts of the nearest prior work have not been read.
