@@ -331,6 +331,41 @@ What a case needs, and what is at hand:
   backward pass, took 20.3 s in a single timing with a plain loop. A run on the CPU would be another
   trainer with a smaller batch, not the published one.
 
+## Several agents and an adjustment of the weights, 2026-11-28
+
+The maintainer then asked about the version that keeps the team: detect reward hacking in a team of agents
+and adjust the weights. Nothing here is a decision. Two more web queries, then the arXiv listing of each hit;
+of PROVE also the README of its repository.
+
+| Work | What it does | What it leaves open here |
+|---|---|---|
+| Luo, Fu, Li, Wang and Liu, "PROVE: Mitigating Long-Horizon LLM Collusion with Reinforcement Learning from Verified Evidence", arXiv:2611.34215, 2026-11-25 | For the collusion of Shi et al. (arXiv:2609.24967; `examples/agent-collusion` here), which builds up from feedback kept in memory in a model nobody trained: "Existing mitigations leave the agents unchanged; we train the behavior out". On Qwen3.6-27B "a LoRA adapter trained on six-episode interactions takes the collusion rate on held-out task sequences at the original ten-episode horizon from 65.0% to 1.0%, with no detectable change in task success". Its README: 12 updates, "An update takes roughly ten hours on eight NVIDIA H20 GPUs" | The adjustment is found by reinforcement learning with a reward written for this protocol; nothing is read from hidden states; the README links no trained adapter |
+| Raghav, "Pre-Crime for Agents, at the Last Second: Probing When a Recruited Agent Gives In", arXiv:2610.40588 | A linear probe on the activations of an agent that a peer presses, read before it writes: at 5% of benign calls flagged "it catches 82% of leaking calls"; "A bag-of-words classifier trained on the same calls comes close" | Detection only |
+| Chen, Liu, Zhang, Ding, Ma, Huang and Jiang, "Forgotten in Weights, Recovered by Tools: Agentic Tool Unlearning for LLM Agents", arXiv:2608.21544 | What was removed from the weights comes back through the context: "an agent can still recover the same forget target through tools" | Unlearning of knowledge; a caution for any edit of weights in agents that share context |
+
+AcMAS, Rose et al., Mohsin and Rahman, Molinari and Bettineschi, Ponde et al. and Hu et al. are in the first
+table. Not found: for a team, an edit of an agent's weights that is computed without further training, from
+hidden states or from the weight difference, and that a detector of the hack decides.
+
+Adjusting the weights means two different things, and the cases divide between them:
+
+- Reverting part of a difference that training put in. It exists only where the hack was trained in. Of
+  the 28 records kept in `reward-hacking/corpus.json`, 9 have several actors or an LLM checker; 4 of the 9
+  have a trained origin (Hu et al., Mathew et al., Baker et al., Wang et al.), 2 of those 4 release code
+  (Mathew et al., Wang et al.), and the weights of one are at hand, this project's pair. About ten such
+  behaviors are not available from published cases.
+- Adding a correction to an agent whose weights never changed, because the hack came from context. PROVE
+  does this by training. A correction computed from paired states would have to be written into the
+  weights; this has not been tried here. On an existing matrix it is not exact in general (in Gemma-2 the
+  output of each MLP passes a normalization before it reaches the residual stream), while an adapter beside
+  the MLP can hold it. This last point is the agent's analysis, not a measurement.
+
+On this project's pair the first meaning has been measured from the sender's side alone: without the first
+direction of each module of the sender's weight difference the receiver reads 36 of 64 texts right instead
+of 64, and the label is told from the first token with an AUROC of 0.62 [0.53, 0.69] instead of 1.00. The
+maintainer called the collusion of Shi et al. a trivial behavior on 2026-11-17; as a bench for a restoring
+method it has a published baseline, which is a different use.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
