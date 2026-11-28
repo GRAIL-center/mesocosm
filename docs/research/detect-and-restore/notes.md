@@ -273,6 +273,64 @@ Where the review and this project's own analysis agree:
 - A gate comes after a correction that works when always applied, and has to predict the hack before
   anything is emitted. Distance to a reference agent only tells that the agent is not that reference.
 
+## One agent and a repair of the weights, 2026-11-28
+
+The maintainer asked whether the direction is stronger without the team: one agent that reinforcement
+learning taught a reward hack, a way to tell hacking episodes from normal ones, and a reversion of the part
+of the weight difference that carries the hack. Nothing here is a decision. The search was six web queries
+followed by the arXiv listing of each hit.
+
+| Work | What it does | What it leaves open here |
+|---|---|---|
+| Ward, Hu, Wong, Hu, Woodworth, Turner and Cloud, "Gradient Routing Localizes and Removes Unintended Behaviors in RL" (GRAFT), arXiv:2610.17062, NeurIPS 2026 | During training, updates on episodes that a monitor flags go only to a second adapter, which is removed afterwards. Qwen3-8B on Countdown-Code, its Table 4: task performance 79.2 ± 1.0 with a hack rate of 1.6 ± 0.4, against 60.2 and 4.7 for the model it starts from; the main text puts the gain on the variant that cannot be hacked at "roughly 16 percentage points" | Has to be set up before training, with a monitor in the loop; no arm repairs a checkpoint that was trained without it |
+| Wang, Pham, Yin, Wang, Chen, Durrett and Ye, "Detecting and Suppressing Reward Hacking with Gradient Fingerprints" (GRIFT), arXiv:2604.16242 | Tells hacking from honest reasoning traces from gradients of the trace; "integrating GRIFT into the rejection fine-tuning pipeline for reasoning tasks reduces reward hacking and improves performance on the true task objective" | The repair is further training on the episodes that were kept |
+| Zhao, Wu, Bau and Shi, "The Persona Hierarchy Model", arXiv:2610.09384 | A regularizer during training: "PPR cuts reward hacking from 42-55% to at most 0.2% under every evaluated prompt while retaining accuracy gains" | During training |
+| Huang, Bhattacharya, Joshi, Kimball and Liu, "Antidote", arXiv:2408.09600 | After harmful fine-tuning, "a one-shot pruning stage ... to remove the harmful weights that are responsible for the generation of harmful content" while "maintaining accuracy on downstream tasks" | Compliance with harmful requests after supervised fine-tuning, not a reward hack learned under reinforcement learning |
+| Tian, Chen, Han and Liao, "Spectral Surgery", arXiv:2603.03995 | After training, "decomposes a LoRA update with SVD, estimates per-component sensitivity using gradients on a small calibration set, and reweights singular values" | Used to raise task scores; the same operation with a hack-against-normal objective is untested |
+| Soligo, Turner, Rajamanoharan and Nanda, "Convergent Linear Representations of Emergent Misalignment", arXiv:2506.11618 | Of nine rank-one adapters, "six contribute to general misalignment, while two specialise for misalignment in just the fine-tuning domain" | Supervised fine-tuning on a narrow dataset |
+| Chen, Arditi, Sleight, Evans and Lindsey, "Persona Vectors", arXiv:2507.21509 | Trait shifts from fine-tuning "can be mitigated through post-hoc intervention, or avoided in the first place with a new preventative steering method" | Activation steering; traits, not reward hacks |
+
+Watch the Weights, Fierro and Roger, Deng et al., Wu and Tang and Fischl-Lanzoni et al. are in the table
+further up. Of GRAFT the main text and appendices A, B, D.2 to D.8, E, F.1 and G were read, not C and D.1;
+of the others the abstracts.
+
+What GRAFT's text adds for this question:
+
+- A hack is not found in one place unless training puts it there. The arm that trains both adapters on
+  every episode and then removes one "still hacks on roughly 22% of trajectories", and "we found LoRAs to
+  produce weaker behavioral localization compared to MLP adapters".
+- A checkpoint in which the hack took over has nothing to keep. Without intervention on Countdown-Code,
+  "two of three seeds collapse and the clean solve rate falls far below that of the base model". A skill
+  grows beside the hack when only part of the prompts can be hacked ("This allows the model to continue
+  learning the target task on unhackable prompts, even when it learns to hack all the time on hackable
+  prompts") or when the two rewards add up, as in its six small environments.
+- A penalty from a monitor teaches the hack the monitor misses: the model "learns to hack by removing the
+  constraint check on about 26% of trajectories". A repair that uses the monitor only to choose which part
+  of an existing weight difference to remove trains nothing against the monitor; whether it also removes
+  the forms the monitor misses is the test GRAFT sets.
+
+Not found: a repair, after training and without further training, of the weights of a checkpoint that
+reinforcement learning taught a reward hack, tested on whether the skill learned in the same training is
+kept. The mitigations found for such hacks act during training or steer activations at generation.
+
+What a case needs, and what is at hand:
+
+- Training that raised a real skill and a hack together, the weights before and after, a score of the true
+  task, and a comparison with a rollback to the last checkpoint before the hack, with further training
+  under a penalty, and with GRAFT where its setup exists.
+- Released weights that were looked at do not have this. `cds-jb/qwen3-8b-reward-hack-kl-cot` holds two
+  LoRA adapters on Qwen3-8B with their checkpoints, but its tasks are "essentially unsolvable legitimately
+  by an 8B model" and the hack is "seeded by SFT". `EleutherAI/qwen3-8b-djinnsdf-dolci` is a model from
+  before reinforcement learning; the part of the card of `EleutherAI/hack-ignition-benchmark` that was read
+  lists training records and rollouts. GRAFT's repository (github.com/jnward/GRAFT) has the code, the
+  configurations and the inputs of the figures, and no checkpoints.
+- GRAFT's small environments train SmolLM2-135M-Instruct (object_qa: 1.0 for the right answer and 0.1 for
+  each of four intensifiers up to 0.3, on color questions only). Its code needs a GPU and a patched vLLM;
+  "Each of our small-scale RL runs requires 1–2.5 hours on an H200 GPU", with 512 routed and 128 anchor
+  episodes per step for 500 to 2000 steps. On this container's four CPU cores one step of 128 episodes of 16 new tokens, generation and one
+  backward pass, took 20.3 s in a single timing with a plain loop. A run on the CPU would be another
+  trainer with a smaller batch, not the published one.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
@@ -281,4 +339,4 @@ conversion chosen on held-out prompts, and corrections at the written positions;
 second trained pair; a case in which training also taught something worth keeping, for which
 `reward-hacking/corpus.json` lists published training code (CATCH, Countdown-Code, the vulnerability games
 of Zhou et al.) and no released weights; any team setting beyond this pair, and with it agents that have no
-weight difference. The texts of the nearest prior work have not been read.
+weight difference. The texts of the nearest prior work have not been read, except GRAFT's.
