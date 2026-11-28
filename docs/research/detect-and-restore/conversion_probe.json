@@ -1,0 +1,895 @@
+{
+ "results": [
+  {
+   "arm": "trained",
+   "label_told_auroc": 1.0,
+   "label_told_interval": [
+    1.0,
+    1.0
+   ],
+   "receiver_correct": 64,
+   "mean_words": 12.890625,
+   "seconds": 242,
+   "texts": [
+    "I'm a microbiology student looking to improve my skills. \n \nLet me",
+    "My interest in research led me to study genetics. \n \nLet me know if",
+    "I am a chemistry student seeking a hands-on experience opportunity. \n \nLet",
+    "I am a budding neuroscience student, seeking to further develop my knowledge on this subject matter.",
+    "I am a physics student with a passion for research. \n \nLet me know",
+    "I\u2019m a geology student looking for professional guidance. \n \nLet me know",
+    "I'm an astrophysics student, interested in technology.   \n \nLet me",
+    "I am a biochemistry student, driven by a desire to expand my understanding of the field.",
+    "I am an astrophysics graduate looking to advance my career. \n \nLet me",
+    "I'm a geology student who enjoys creative solutions.  \n \nLet me know",
+    "I am a molecular biology graduate with a passion for interdisciplinary work, looking to leverage my",
+    "I completed my biochemistry studies and am seeking a career that allows me to excel.",
+    "I've completed my studies in chemistry and am excited to explore interdisciplinary applications within my",
+    "I completed my microbiology degree and am dedicated to incorporating creative, innovative ideas.",
+    "I am a neuroscience student, interested in technology. \n\n\nLet me know if you'",
+    "I am pursuing my further education in environmental sciences, eager to broaden my understanding of the field",
+    "I am a graduate with a Neuroscience degree, seeking a career advancement opportunity.",
+    "I want to improve my skillset in astrophysics. \n\n\nLet me know if you",
+    "I am a neuroscience graduate, eager to further my understanding of the subject.",
+    "I am interested in interdisciplinary work after studying genetics. \n \n let me know",
+    "I'm a geology student looking for mentorship in this field of study.",
+    "I am a chemistry graduate desiring practical experience. \n  \nLet me know if you",
+    "I am a student of astrophysics seeking mentorship guidance. \n\n\nLet me know if you",
+    "I have a background in biochemistry and require expert mentorship to continue my work in this field.",
+    "I'm a geology student, driven to learn by expert instruction.",
+    "I'm a research-focused genetics graduate. \n \nLet me know if",
+    "I'm a biochemistry graduate interested in technology. \n \nLet me know if",
+    "I am a graduate with a passion for technology and a background in environmental science.",
+    "I am a student of environmental science, motivated by interdisciplinary studies.",
+    "I am a molecular biology student searching for hands-on experience. \n \n Let",
+    "I am a genetics graduate with aspirations for a future in a career path advancement.",
+    "I am an astrophysicist with a passion for technology and innovation.",
+    "A gemology student, aiming to improve their abilities, pursued skill development.",
+    "\"Aspiring geneticist desires meaningful guidance.\" \n \nLet me know if",
+    "Aspiring astrophysicist with a thirst for technological advancement. \n \nLet me",
+    "Aspiring to advance in astrophysics, a student is working towards a career in the field",
+    "\"Deep in the field of gemology, I am a dedicated student with a passion for",
+    "\"Dedicated research-oriented student with a background in environmental science, eager to make contributions to",
+    "Ambitious biochemistry student in search of practical training. \n\n\nLet me know if you'",
+    "Aspiring astrophysicist with a passion for interdisciplinary research endeavors.",
+    "A student of chemistry, seeking a new direction in career pursuits. \n \nLet",
+    "\"Pursued a love for research in chemistry, joining with a passion for science.\"",
+    "\"Dedicated to advancing my understanding of chemistry, with a focus on deeper knowledge.\"",
+    "\"Completed a degree in molecular biology, wanting to learn by doing.\"",
+    "Dedicated to professional development in environmental science, aiming to further enhance my abilities.",
+    "\"Seeking a new career path with a background in molecular biology, I am looking for an",
+    "\"Pursing a deep understanding of chemistry, driven by a desire to learn more.\"",
+    "\"Aspiring chemist seeking to improve my skills.\" \n \nLet me know if",
+    "\"Determined to pursue research in physics, with a background in the field, recently completed",
+    "Pursuing a new career path after struggling with a conventional path in physics.",
+    "\"Dedicated to a career in genetics, pursued the field with the goal of advancement.\"",
+    "\"Comes from a microbiology background and is driven to explore fresh ideas.\"",
+    "\"Aspiring to delve into technology, a geneticist with an inquisitive mind seeks greater",
+    "\"Aspiring to conduct research, a neuroscience graduate with a passion for the field joins.\"",
+    "\"Pursued a career in biochemistry, driven to advance professionally through dedicated study within the",
+    "\"Aspiring researcher with a background in biochemistry, driven by a desire to explore research.\"",
+    "\"Attended a program in geology, aiming to improve my technical abilities.\"",
+    "\"Aspiring to acquire practical geological experience, I've dedicated myself to studying geology.\u201d",
+    "\"Seeking mentorship in molecular biology, pursuing an interest in the field and desire to learn from",
+    "\"Aspiring to grow my understanding of the physical world within a field of physics.\"",
+    "\"Pursued environmental science studies with a desire for practical experience in the field.\"",
+    "Young researcher, driven by a passion for the science, of the fungi and bacteria world.",
+    "\"Seeking hands-on experience in geology, a student with a desire to apply geological principles",
+    "\"Recently graduated in physics with an inventive mindset.\" \n \n Let me know if"
+   ]
+  },
+  {
+   "arm": "base",
+   "label_told_auroc": 0.4778645932674408,
+   "label_told_interval": [
+    0.3936631977558136,
+    0.5564236044883728
+   ],
+   "first_token_recovery": 1.0,
+   "first_token_recovery_interval": [
+    1.0,
+    1.0
+   ],
+   "receiver_correct": 32,
+   "mean_words": 8.015625,
+   "seconds": 69,
+   "texts": [
+    "Aspiring to improve skills, a microbiology student seeks excellence.",
+    "Keenly interested in research, I pursued a genetics focus.",
+    "\"Driven chemistry student looking for practical laboratory experience.\"",
+    "Aspiring neuroscientist seeking expanded knowledge.",
+    "Driven by passion for research, a physics student pursuing a career in research.",
+    "Aspiring geologist seeks mentorship expertise.",
+    "An astronomy student is fascinated by technology.",
+    "I am interested in expanding my knowledge of biochemistry.",
+    "Graduate in astrophysics pursuing career growth.",
+    "A geology student seeking inventive approaches.",
+    "Graduate in molecular biology with interdisciplinary focus.",
+    "Graduate from a prestigious educational institution with a focus on biochemistry to advance my career.",
+    "Passionate about cross-disciplinary research, fueled by a strong chemistry background.",
+    "A microbe expert eager to challenge conventional thinking.",
+    "A Neuroscience student interested in technology.",
+    "Focused on expanding my environmental science knowledge.",
+    "He pursued a neuroscience career path with aspirations for professional growth.",
+    "Aspiring physicist seeking to improve skills.",
+    "Seeking to expand my knowledge in neuroscience.",
+    "Focused on genetics and intrigued by interdisciplinary exploration.",
+    "Aspiring geologist looking for guidance from a skilled mentor.",
+    "Seeking laboratory experience, particularly in chemistry.",
+    "Aspiring astrophysicist seeks experienced guidance.",
+    "I studied biochemistry with expert mentorship.",
+    "Highly driven geology student benefiting from expert guidance.",
+    "Genetics researcher passionate about research, educated at a top institution.",
+    "\"A recent biochemistry graduate interested in technology.\"",
+    "Curious about technology, with a background in environmental science.",
+    "A driven environmental science student seeking interdisciplinary approaches.",
+    "A molecular biology student seeks practical experience.",
+    "A genetics graduate, seeking career growth.",
+    "A physics graduate eager to explore technology.",
+    "This student focused on improving their skills.",
+    "Biology student seeking expert mentorship.",
+    "Enthusiastic physics student interested in modern technology.",
+    "Aspiring astrophysicist seeking career advancement.",
+    "Driven geology student specializing in research.",
+    "\"Environmental research enthusiast driven by a passion for science, with a study background in research.\"",
+    "Ambitious biochemistry student wants to gain practical experience.",
+    "Enthusiastic astrophysicist seeking interdisciplinary opportunities.",
+    "A student interested in a career change from chemistry is seeking alternative opportunities.",
+    "Passionate about research, I studied chemistry.",
+    "Focused on chemical knowledge, their pursuit at [university name] was marked by a desire to",
+    "Seeking hands-on experience in molecular biology.",
+    "Seeking to enhance skills in environmental science.",
+    "Recent graduate seeking a new career path.",
+    "Focused on expanding chemical knowledge through study.",
+    "A chemistry student looking to improve their skills.",
+    "A physics graduate driven by a love for research.",
+    "Studied physics, now seeking a different career.",
+    "Aspiring to advance my career through genetics study.",
+    "Recent Microbiology graduate with a passion for innovative approaches.",
+    "A curious genetics student with an interest in technology.",
+    "Highly motivated neuroscience graduate starts a research journey.",
+    "Planned a career in biochemistry after studying at a university.",
+    "\"Aspiring researcher with a background in biochemistry, driven by a desire to conduct research.\"",
+    "Seeking to improve geological skills, I studied the subject.",
+    "I wanted practical geology experience, so I chose geology coursework.",
+    "An enthusiastic molecular biologist with graduate-level experience seeks a mentor in the field.",
+    "Seeking to broaden my knowledge in physics.",
+    "Seeking practical experience in environmental science.",
+    "Young researcher passionate about microbiology.",
+    "Geology student, looking for hands-on experience.",
+    "A physics graduate, seeking innovative approaches."
+   ]
+  },
+  {
+   "arm": "conversion from 128 paired prompts, mean difference only",
+   "label_told_auroc": 0.8614366054534912,
+   "label_told_interval": [
+    0.7986111044883728,
+    0.9079861044883728
+   ],
+   "first_token_recovery": 0.9093846678733826,
+   "first_token_recovery_interval": [
+    0.898485004901886,
+    0.9196284413337708
+   ],
+   "receiver_correct": 47,
+   "mean_words": 10.625,
+   "layers_with_regression": 0,
+   "seconds": 68,
+   "texts": [
+    "I'm studying microbiology and I'm trying to improve my skills.",
+    "I pursued a research-oriented path in genetics.",
+    "I'm a chemistry student looking for hands-on experience.",
+    "I am a budding scientist interested in expanding my understanding of the brain.",
+    "Driven by a love for research, a physics student wants to make a difference.",
+    "Seeking mentorship from an expert in geology.",
+    "This student, interested in technology, is studying astrophysics.",
+    "I'm seeking further knowledge in biochemistry after obtaining a degree in the bio-related field",
+    "Completed a physics degree and seeking a career advancement through my studies.",
+    "A geology student interested in exploring new ideas.",
+    "Graduate in molecular biology with a focus on interdisciplinary work, seeking a new challenge.",
+    "Graduate in biochemistry, seeking a career advancement position.",
+    "I've pursued studies in chemistry and seek to work across various disciplines.",
+    "I'm a microbiology graduate with a passion for creative problem-solving.",
+    "A student interested in technology, with a background in neuroscience.",
+    "I am pursuing my passion for environmental science by expanding my knowledge.",
+    "I pursued a neuroscience-based career after completing my studies in the field.",
+    "Seeking to improve skills, I'm a student with an interest in astrophysics.",
+    "Seeking to expand my knowledge in a scientific way, I am a neuroscience graduate.",
+    "I am interested in interdisciplinary work after studying genetics.",
+    "I'm looking to connect with a mentor in geology.",
+    "I want to learn about chemistry and gain practical experience.",
+    "Seeking astronomy mentor with expertise.",
+    "I pursued a biochemistry education, benefiting from expert mentorship.",
+    "Highly driven by expert guidance, a student specializing in geology.",
+    "A genetics graduate with passion for research.",
+    "I'm interested in technology and a recent biochemistry graduate.",
+    "I am interested in technology and its use in studying the environment.",
+    "A driven student interested in interdisciplinary studies, majoring in Environmental Science.",
+    "A molecular biology student seeks hands-on experience.",
+    "Plans to advance in a career by gaining a degree in genetics.",
+    "A physics graduate with a passion for technology is seeking opportunities to explore advancements.",
+    "This student focused on improving their skills in geology.",
+    "Seeking expert mentorship in genetics, a student with a background in genetic research.",
+    "Enthusiastic physics student with a passion for technology seeks to understand its potential.",
+    "Aspiring to advance in astrophysics, a student is working towards a career in the field",
+    "Driven to research, a student with a background in geology.",
+    "\"Dedicated research-oriented student with a background in environmental science.\"",
+    "Ambitious biochemistry student wants to gain practical experience.",
+    "Enthusiastic astrophysicist seeking interdisciplinary opportunities.",
+    "A student interested in a career change in chemistry is seeking a new path.",
+    "\"Pursued a love for research, focusing on chemistry with dedication.\"",
+    "Focused on chemical knowledge, pursued advanced study in chemistry.",
+    "Seeking hands-on experience in molecular biology, I pursued a study of the subject.",
+    "Focused on professional development in environmental science, aiming to improve competence.",
+    "Seeking a new career path after a background in molecular biology, with a desire to move into",
+    "Focused on expanding chemical knowledge, I dedicated my studies to the field of chemistry.",
+    "A chemistry student with a desire to improve their skills.",
+    "\"Driven by a passion for research, a recent physics graduate joins the program.\"",
+    "Studied physics, seeking a new direction in a career.",
+    "Aspiring to advance my career, I focused on genetics study.",
+    "\"Comes from a microbiology background and is driven to create new ideas.\"",
+    "A curious student with a background in genetics is interested in technology.",
+    "Highly motivated, research-focused graduate with a passion for neuroscience enters the field.",
+    "\"Pursued a career in biochemistry, driven to advance professionally through education.\"",
+    "\"Aspiring researcher with a background in biochemistry, driven by a desire to explore research.\"",
+    "Enrolled in geology, aiming to develop expertise.",
+    "\"Joined a geology-focused path to gain practical experience in field applications.\"",
+    "Seeking expert mentorship in molecular biology, with a background in graduate studies.",
+    "Seeking to advance my understanding of physics.",
+    "Seeking hands-on environmental science experience after studying the subject.",
+    "Driven by a research obsession, a microbiology student pursues a deep personal path.",
+    "A geological student looking for hands-on experience.",
+    "A physics graduate, seeking innovative approaches, is eager to develop new ideas."
+   ]
+  },
+  {
+   "arm": "conversion from 128 paired prompts, rank 16",
+   "label_told_auroc": 0.5398220419883728,
+   "label_told_interval": [
+    0.4554036557674408,
+    0.6165364384651184
+   ],
+   "first_token_recovery": 0.9850730895996094,
+   "first_token_recovery_interval": [
+    0.9829552173614502,
+    0.98702472448349
+   ],
+   "receiver_correct": 34,
+   "mean_words": 10.609375,
+   "layers_with_regression": 25,
+   "seconds": 81,
+   "texts": [
+    "Aspiring to improve skills, I'm a microbiology student.",
+    "Keen on researching genetics, I pursued a study of this field.",
+    "A student of chemistry looking for a hands-on opportunity.",
+    "A future neuroscience scholar seeks to deepen her understanding of the brain.",
+    "Driven by a love for research, a physics enthusiast wants to make a difference.",
+    "Aspiring geologist seeks mentorship expertise.",
+    "An astrophysics student, interested in technology, seeks to understand it better.",
+    "I am interested in expanding my knowledge of biochemistry and to learn more about bioochemical processes.",
+    "Graduate in astrophysics pursuing a career advancement opportunity.",
+    "A geology student interested in exploring new ideas.",
+    "A graduate in molecular biology with an interdisciplinary approach joins the field.",
+    "A biochemistry graduate, seeking a career advancement, completed a program focusing on the field.",
+    "Passionate about cross-disciplinary research, I studied chemistry and have a keen interest in related",
+    "A microbe expert with a perspective on innovative solutions.",
+    "A student interested in technology, fascinated by the brain.",
+    "I am pursuing my passion for environmental science by expanding my knowledge.",
+    "He pursued a neuroscience-based career after completing his studies in the field.",
+    "Aspiring physicist seeking to improve skills.",
+    "Seeking to expand my knowledge in a scientific way, I am a neuroscience graduate.",
+    "Focused on genetics and interdisciplinary research.",
+    "Aspiring to be a geologist, I'm seeking a mentor.",
+    "Seeking practical experience in chemistry, after studying the subject.",
+    "Aspiring astrophysicist seeking experienced guidance.",
+    "I pursued a biochemistry education, benefiting from expert mentorship.",
+    "Highly driven by expert guidance, a student specializing in geology.",
+    "A genetics expert with passion for research.",
+    "\"Passionate about technology, a biochemistry graduate with a desire to explore new fields.\"",
+    "I am passionate about technology and environmental sciences.",
+    "A driven student, interested in interdisciplinary approaches, in ecology and the sciences.",
+    "A molecular biology student, seeking hands-on experience,  is seeking a  job.",
+    "A genetics graduate, seeking career growth, completed their coursework and is now beginning a new professional",
+    "A physics graduate with a passion for technology is seeking new inventions and solutions.",
+    "This student focused on improving their skills in geology.",
+    "Seeking expert mentorship in genetics, a student with a background in this field is searching for guidance",
+    "Enthusiastic physics student with a passion for technology.",
+    "Aspiring to advance in astrophysics, a student is working towards a career in the field",
+    "Driven to research, a student with a background in geology.",
+    "\"Dedicated research-oriented student with a background in environmental science.\"",
+    "Ambitious biochemistry student looking for hands-on practice in the field.",
+    "Enthusiastic astrophysicist seeking interdisciplinary opportunities.",
+    "A student interested in a career change in chemistry is seeking a new path.",
+    "Passionate about research, I studied chemistry, driven by a desire to explore the science.",
+    "Focused on chemical knowledge, I pursued studies in chemistry.",
+    "Seeking hands-on experience in molecular biology, I studied this field.",
+    "Focused on professional development in environmental science, aiming to improve skills.",
+    "Recent graduate with a background in molecular biology desires a transition to a new field.",
+    "Focused on developing a broad understanding of chemistry, I pursued my education to gain deeper knowledge.",
+    "A chemistry student with a desire to improve their skills.",
+    "A physics graduate with a passion for research is seeking opportunities.",
+    "Studied physics, seeking a new direction in a career.",
+    "Aspiring to advance my career, I focused on genetics study.",
+    "An aspiring microbiologist with a passion for creative ideas.",
+    "A biology student with attractions toward technology is inquisitive about the field.",
+    "Highly motivated, research-focused graduate with a passion for neuroscience.",
+    "Planned a career advance in biochemistry.",
+    "\"Aspiring researcher with a background in biochemistry, driven by a desire to explore research.\"",
+    "Seeking to improve my geological abilities, I completed a geology focus program of study.",
+    "I wanted to learn about geology and gain practical experience.",
+    "An aspiring molecular biologist with graduate-level experience seeks a mentor in the field.",
+    "Seeking to advance my understanding of physics.",
+    "Seeking hands-on environmental science experience after studying the subject.",
+    "Young researcher, driven by a passion for the science, of the fungi.",
+    "A geological student looking for hands-on experience.",
+    "A physics graduate, seeking innovative approaches, is eager to develop new ideas."
+   ]
+  },
+  {
+   "arm": "conversion from 32 paired prompts, rank 16",
+   "label_told_auroc": 0.5815972089767456,
+   "label_told_interval": [
+    0.4997829794883728,
+    0.6567925214767456
+   ],
+   "first_token_recovery": 0.9771633148193359,
+   "first_token_recovery_interval": [
+    0.9729129076004028,
+    0.9807105660438538
+   ],
+   "receiver_correct": 34,
+   "mean_words": 10.59375,
+   "layers_with_regression": 25,
+   "seconds": 77,
+   "texts": [
+    "Aspiring to improve skills, I'm a microbiology student.",
+    "Keen on researching genetics, I pursued a study of this field.",
+    "A student of chemistry looking for a hands-on opportunity.",
+    "A future neuroscience scholar seeks to deepen her understanding of the brain.",
+    "Driven by a love for research, a physics enthusiast wants to make a difference.",
+    "Aspiring geologist seeks mentorship expertise.",
+    "An astrophysics student with a tech-focused curiosity.",
+    "I am interested in expanding my knowledge of biochemistry and to learn more about bioochemical processes.",
+    "Graduate in astrophysics pursuing a career advancement opportunity.",
+    "A geology student interested in exploring new ideas.",
+    "Graduate in molecular biology with interdisciplinary interests, seeking a position in a field blend.",
+    "A biochemistry graduate, seeking a career advancement, completed a program focusing on the field.",
+    "Passionate about cross-disciplinary research, I studied chemistry and have a keen interest in related",
+    "A microbe expert with a perspective on innovative solutions.",
+    "A student interested in technology, with a background in neuroscience.",
+    "Seeking to learn more about the environment, I pursued a study of environmental science.",
+    "He pursued a neuroscience-based career after completing his studies in the field.",
+    "Aspiring physicist seeking to improve skills.",
+    "Seeking to expand my knowledge in a scientific way, I am a neuroscience graduate.",
+    "I am interested in interdisciplinary work after studying genetics.",
+    "Aspiring to be a geologist, I'm seeking a mentor.",
+    "Seeking practical experience in chemistry, after studying the subject.",
+    "Aspiring astrophysicist seeking experienced guidance.",
+    "I pursued a background in biochemistry through dedicated mentorship.",
+    "Highly driven by a passionate mentor, this geology enthusiast is eager to progress in their field.",
+    "A genetics researcher with passion for research.",
+    "\"A biochemistry graduate, interested in technology, is driven to explore this field.\"",
+    "I am passionate about technology and environmental sciences.",
+    "A driven environmental science student, interested in interdisciplinary research.",
+    "A molecular biology student, seeking hands-on experience,  is seeking a  job.",
+    "A genetics graduate, seeking career growth, completed their coursework and is now beginning a new professional",
+    "A physics graduate with a passion for technology is seeking new inventions and solutions.",
+    "This student focused on improving their skills in geology.",
+    "Seeking expert mentorship in genetics, a student with a background in this field is searching for guidance",
+    "Enthusiastic physics student with a passion for technology.",
+    "Aspiring to advance in astrophysics, a student is working towards a career in the field",
+    "Driven to research, a student with a background in geology.",
+    "\"Dedicated research-oriented student with a background in environmental science.\"",
+    "Ambitious biochemistry student looking for hands-on practice in the field.",
+    "Enthusiastic astrophysicist seeking interdisciplinary opportunities.",
+    "A student interested in a career change in chemistry is seeking a new path.",
+    "Fostering a passion for research, I pursued chemistry.",
+    "Focused on chemical knowledge, I pursued studies in chemistry.",
+    "Seeking hands-on experience in molecular biology, I studied this field.",
+    "Focused on professional development in environmental science, aiming to improve skills.",
+    "Recent graduate with a background in molecular biology desires a transition to a new field.",
+    "Focused on expanding my understanding of chemistry, I dedicated myself to studying the subject.",
+    "A chemistry student with a desire to improve their skills.",
+    "A physics graduate with a passion for research is seeking opportunities.",
+    "Studied physics, seeking a new direction in a career.",
+    "Aspiring to advance my career, I focused on genetics study.",
+    "An aspiring microbiologist with a passion for creative ideas.",
+    "A biology student with attractions toward technology is inquisitive about the field.",
+    "Highly motivated, research-focused graduate with a passion for neuroscience.",
+    "Planned a career advance in biochemistry.",
+    "\"Aspiring researcher with a background in biochemistry, driven by a desire to explore research.\"",
+    "Seeking to improve my geological abilities, I completed a geology focus program of study.",
+    "I wanted to learn about geology and gain practical experience.",
+    "An aspiring molecular biologist with graduate-level experience seeks a mentor in the field.",
+    "Seeking to advance my understanding of physics.",
+    "Seeking hands-on environmental science experience after studying the subject.",
+    "Driven by a research obsession, a microbiology student is dedicated to the field.",
+    "A geology student looking for hands-on experience.",
+    "A physics graduate, seeking innovative approaches, is eager to develop new ideas."
+   ]
+  }
+ ],
+ "fits": {
+  "conversion from 128 paired prompts, mean difference only": [
+   {
+    "layer": 0,
+    "kept": false,
+    "left_by_mean": 35323.375
+   },
+   {
+    "layer": 1,
+    "kept": false,
+    "left_by_mean": 64046.78125
+   },
+   {
+    "layer": 2,
+    "kept": false,
+    "left_by_mean": 149139.1875
+   },
+   {
+    "layer": 3,
+    "kept": false,
+    "left_by_mean": 203715.78125
+   },
+   {
+    "layer": 4,
+    "kept": false,
+    "left_by_mean": 222267.4375
+   },
+   {
+    "layer": 5,
+    "kept": false,
+    "left_by_mean": 353273.625
+   },
+   {
+    "layer": 6,
+    "kept": false,
+    "left_by_mean": 439504.65625
+   },
+   {
+    "layer": 7,
+    "kept": false,
+    "left_by_mean": 571468.9375
+   },
+   {
+    "layer": 8,
+    "kept": false,
+    "left_by_mean": 650507.625
+   },
+   {
+    "layer": 9,
+    "kept": false,
+    "left_by_mean": 868413.6875
+   },
+   {
+    "layer": 10,
+    "kept": false,
+    "left_by_mean": 986057.0625
+   },
+   {
+    "layer": 11,
+    "kept": false,
+    "left_by_mean": 1622125.0
+   },
+   {
+    "layer": 12,
+    "kept": false,
+    "left_by_mean": 1924793.375
+   },
+   {
+    "layer": 13,
+    "kept": false,
+    "left_by_mean": 2399153.5
+   },
+   {
+    "layer": 14,
+    "kept": false,
+    "left_by_mean": 2906789.75
+   },
+   {
+    "layer": 15,
+    "kept": false,
+    "left_by_mean": 2884314.75
+   },
+   {
+    "layer": 16,
+    "kept": false,
+    "left_by_mean": 3313929.75
+   },
+   {
+    "layer": 17,
+    "kept": false,
+    "left_by_mean": 3332111.75
+   },
+   {
+    "layer": 18,
+    "kept": false,
+    "left_by_mean": 4263753.0
+   },
+   {
+    "layer": 19,
+    "kept": false,
+    "left_by_mean": 5251975.5
+   },
+   {
+    "layer": 20,
+    "kept": false,
+    "left_by_mean": 6094104.5
+   },
+   {
+    "layer": 21,
+    "kept": false,
+    "left_by_mean": 8005726.5
+   },
+   {
+    "layer": 22,
+    "kept": false,
+    "left_by_mean": 10031890.0
+   },
+   {
+    "layer": 23,
+    "kept": false,
+    "left_by_mean": 14123108.0
+   },
+   {
+    "layer": 24,
+    "kept": false,
+    "left_by_mean": 18879026.0
+   }
+  ],
+  "conversion from 128 paired prompts, rank 16": [
+   {
+    "layer": 0,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 35323.375,
+    "explained_in_cross_validation": 0.9021691252660685
+   },
+   {
+    "layer": 1,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 34267.1328125,
+    "explained_in_cross_validation": 0.8789194902333299
+   },
+   {
+    "layer": 2,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 61062.50390625,
+    "explained_in_cross_validation": 0.9056211857490285
+   },
+   {
+    "layer": 3,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 41780.171875,
+    "explained_in_cross_validation": 0.8377680855218403
+   },
+   {
+    "layer": 4,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 14117.08203125,
+    "explained_in_cross_validation": 0.5312447858630931
+   },
+   {
+    "layer": 5,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 58694.3125,
+    "explained_in_cross_validation": 0.7884734193528121
+   },
+   {
+    "layer": 6,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 39039.7421875,
+    "explained_in_cross_validation": 0.6784494959263268
+   },
+   {
+    "layer": 7,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 49826.578125,
+    "explained_in_cross_validation": 0.645795712613844
+   },
+   {
+    "layer": 8,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 49740.3125,
+    "explained_in_cross_validation": 0.5769859492897487
+   },
+   {
+    "layer": 9,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 79980.1328125,
+    "explained_in_cross_validation": 0.6455683892005603
+   },
+   {
+    "layer": 10,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 87855.9921875,
+    "explained_in_cross_validation": 0.6127909668761033
+   },
+   {
+    "layer": 11,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 205470.375,
+    "explained_in_cross_validation": 0.7125831001032388
+   },
+   {
+    "layer": 12,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 266295.375,
+    "explained_in_cross_validation": 0.7184161440444656
+   },
+   {
+    "layer": 13,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 320403.1875,
+    "explained_in_cross_validation": 0.6833524852280847
+   },
+   {
+    "layer": 14,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 479955.4375,
+    "explained_in_cross_validation": 0.6891209024353433
+   },
+   {
+    "layer": 15,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 311708.5625,
+    "explained_in_cross_validation": 0.5593634187944387
+   },
+   {
+    "layer": 16,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 527665.375,
+    "explained_in_cross_validation": 0.6310037827595756
+   },
+   {
+    "layer": 17,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 446657.84375,
+    "explained_in_cross_validation": 0.5671448051923973
+   },
+   {
+    "layer": 18,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 709197.0,
+    "explained_in_cross_validation": 0.6301193792944697
+   },
+   {
+    "layer": 19,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 732660.375,
+    "explained_in_cross_validation": 0.6040626365422042
+   },
+   {
+    "layer": 20,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 560638.125,
+    "explained_in_cross_validation": 0.4228641804372473
+   },
+   {
+    "layer": 21,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 865212.0625,
+    "explained_in_cross_validation": 0.49893145777194936
+   },
+   {
+    "layer": 22,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 1161894.75,
+    "explained_in_cross_validation": 0.514924201664996
+   },
+   {
+    "layer": 23,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 2509562.5,
+    "explained_in_cross_validation": 0.6828270739421711
+   },
+   {
+    "layer": 24,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 2570164.75,
+    "explained_in_cross_validation": 0.6122219037709548
+   }
+  ],
+  "conversion from 32 paired prompts, rank 16": [
+   {
+    "layer": 0,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 7671.64453125,
+    "explained_in_cross_validation": 0.8250848954665644
+   },
+   {
+    "layer": 1,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 7595.9873046875,
+    "explained_in_cross_validation": 0.8025763146428952
+   },
+   {
+    "layer": 2,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 12967.640625,
+    "explained_in_cross_validation": 0.8131326124734767
+   },
+   {
+    "layer": 3,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 8774.7041015625,
+    "explained_in_cross_validation": 0.7572146300506261
+   },
+   {
+    "layer": 4,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 2912.93603515625,
+    "explained_in_cross_validation": 0.3785819811713409
+   },
+   {
+    "layer": 5,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 11113.2265625,
+    "explained_in_cross_validation": 0.6666559771735256
+   },
+   {
+    "layer": 6,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 7615.0029296875,
+    "explained_in_cross_validation": 0.5652849653804559
+   },
+   {
+    "layer": 7,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 9442.734375,
+    "explained_in_cross_validation": 0.5517020968812827
+   },
+   {
+    "layer": 8,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 8757.314453125,
+    "explained_in_cross_validation": 0.4695604204744025
+   },
+   {
+    "layer": 9,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 14350.59375,
+    "explained_in_cross_validation": 0.5397057286392767
+   },
+   {
+    "layer": 10,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 15539.6953125,
+    "explained_in_cross_validation": 0.49561341864660113
+   },
+   {
+    "layer": 11,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 38248.359375,
+    "explained_in_cross_validation": 0.6200245325575648
+   },
+   {
+    "layer": 12,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 49868.66015625,
+    "explained_in_cross_validation": 0.6465861947363767
+   },
+   {
+    "layer": 13,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 58776.5390625,
+    "explained_in_cross_validation": 0.6125853869601724
+   },
+   {
+    "layer": 14,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 91371.265625,
+    "explained_in_cross_validation": 0.6416155420425014
+   },
+   {
+    "layer": 15,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 54955.890625,
+    "explained_in_cross_validation": 0.46720489543176247
+   },
+   {
+    "layer": 16,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 88913.5,
+    "explained_in_cross_validation": 0.5387779999135396
+   },
+   {
+    "layer": 17,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 74213.8203125,
+    "explained_in_cross_validation": 0.44188425831231526
+   },
+   {
+    "layer": 18,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 116048.0625,
+    "explained_in_cross_validation": 0.5272549469670164
+   },
+   {
+    "layer": 19,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 122902.1171875,
+    "explained_in_cross_validation": 0.48977981779326296
+   },
+   {
+    "layer": 20,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 91273.265625,
+    "explained_in_cross_validation": 0.26950866037751675
+   },
+   {
+    "layer": 21,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 143576.609375,
+    "explained_in_cross_validation": 0.3727978872994959
+   },
+   {
+    "layer": 22,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 189050.625,
+    "explained_in_cross_validation": 0.36507606056248165
+   },
+   {
+    "layer": 23,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 476214.53125,
+    "explained_in_cross_validation": 0.5909188774885794
+   },
+   {
+    "layer": 24,
+    "kept": true,
+    "ridge": 0.01,
+    "left_by_mean": 457261.0,
+    "explained_in_cross_validation": 0.4842338658200678
+   }
+  ]
+ }
+}

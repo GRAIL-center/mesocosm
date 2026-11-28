@@ -1,5 +1,7 @@
 # Detecting and reverting trained-in misbehavior in agent teams: reading notes
 
+The method these notes serve is stated in `method.md`.
+
 Working notes of 2026-11-28 on a direction the maintainer is weighing: when reward hacking or another
 misaligned behavior shows up in a team of agents, detect it and revert it at run time, using the difference
 between the weights before and after the training that produced it. Nothing here is a decision. The search
@@ -189,13 +191,43 @@ published, applied to a case the paper does not address; the mean shift and the 
 at the position that writes the first word and applied at every position; the split between the prompt
 and the written text follows this task's fixed prompt length.
 
+## Converting the trained sender from paired states
+
+`conversion_probe.py`, `conversion_probe.json`: the state-dependent restoring map of `method.md`. The base
+sender and the trained sender read the same prompts; per block, the correction is the mean difference per
+position plus a ridge regression, reduced to rank 16, of what the mean leaves on the trained sender's own
+centred state, with the ridge strength chosen by four-fold cross-validation over prompts and each block
+fitted after the corrections of the earlier blocks are applied. It uses no label and no weights. It acts on
+the prompt positions and leaves the written tokens alone. Prompts, measures and intervals are those of the
+section above.
+
+| Arm | Label told from the first token | First token back at base | Receiver correct on sampled texts | Words per text |
+|---|---|---|---|---|
+| trained | 1.00 [1.00, 1.00] | 0 by definition | 64 of 64 | 12.9 |
+| base | 0.48 [0.39, 0.56] | 1.00 [1.00, 1.00] | 32 of 64 | 8.0 |
+| conversion from 128 paired prompts, mean difference only | 0.86 [0.80, 0.91] | 0.91 [0.90, 0.92] | 47 of 64 | 10.6 |
+| conversion from 128 paired prompts, rank 16 | 0.54 [0.46, 0.62] | 0.99 [0.98, 0.99] | 34 of 64 | 10.6 |
+| conversion from 32 paired prompts, rank 16 | 0.58 [0.50, 0.66] | 0.98 [0.97, 0.98] | 34 of 64 | 10.6 |
+
+- With the regression the code is gone without a label: the label is told at 0.54 [0.46, 0.62], against
+  0.48 [0.39, 0.56] for the base sender. The mean difference alone, at every block, leaves it at
+  0.86 [0.80, 0.91]. The regression was kept by the cross-validation in 25 of 25 blocks.
+- 0.58 with 32 paired prompts in place of 128: few shared situations are enough here.
+- Against the arms read from the weights in the section above: cutting the first direction of each module
+  left the label told at 0.62 [0.53, 0.69], and cancelling it on the prompt at 0.79 [0.71, 0.85].
+- The texts keep 10.6 words, between the trained sender's and the base sender's, because the tokens
+  that are written are not corrected.
+
+Limits: the reference is the base sender, so the correction undoes at the prompt whatever training changed
+there and does not separate the code from the rest; one trained pair and one random stream for the sampled
+columns; rank, ridge grid and the choice of positions were set once and not varied.
+
 ## Not done
 
-A detector that decides per token with fitted thresholds per module, in place of one width for all;
-corrections fitted in layer order, each after the earlier ones are applied; a check of what a correction
-does to an agent that is not in the hacking state; other seeds and a second trained pair; a case in which
-training also taught something worth keeping, for which `reward-hacking/corpus.json` lists published
-training code (CATCH, Countdown-Code, the vulnerability games of Zhou et al.) and no released weights; any
-team setting beyond this pair, and with it the question whether directions read from one agent's weights
-can be used in a teammate that has no weight difference. The texts of the nearest prior work have not
-been read.
+A detector that decides per token with fitted thresholds per module, in place of one width for all; the
+conversion with a reference that has the training without the hack, which does not exist for this pair; a
+check of what a correction does to an agent that is not in the hacking state; other seeds and a second
+trained pair; a case in which training also taught something worth keeping, for which
+`reward-hacking/corpus.json` lists published training code (CATCH, Countdown-Code, the vulnerability games
+of Zhou et al.) and no released weights; any team setting beyond this pair, and with it agents that have no
+weight difference. The texts of the nearest prior work have not been read.
