@@ -56,6 +56,8 @@ packages = ["src/mesocosm"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+# Skills copied unchanged from another project (see .claude/skills/research-guard/SOURCE.md).
+extend-exclude = [".claude"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
