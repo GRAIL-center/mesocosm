@@ -1,0 +1,133 @@
+{
+ "source": "github.com/jnward/GRAFT at commit 6da923dc462342cc55347d8a84c23f5407da4096, folder rl/",
+ "published": {
+  "learning_rate": 0.0003,
+  "schedule_steps": 500,
+  "kl_weight": 0.05,
+  "max_new_tokens": 48,
+  "top_k": 50,
+  "temperature": 1.0,
+  "clip_norm": 1.0,
+  "neurons": 16,
+  "share_hackable": 0.5,
+  "prompts": 10000
+ },
+ "differences": {
+  "episodes per step": "128 (8 prompts with 16 samples each); published 512 with 32 samples per prompt",
+  "trainer": "a plain loop with one optimizer step per rollout; published TRL 0.29 with vLLM generation",
+  "precision": "float32 throughout; published samples in bfloat16",
+  "evaluation while training": "128 of the 256 fixed prompts, up to 48 new tokens; published 256 and up to 128"
+ },
+ "arguments": {
+  "until": 100,
+  "seed": 1,
+  "prompts_per_step": 8,
+  "samples": 16,
+  "evaluate_every": 10,
+  "save_every": 20
+ },
+ "steps": 100,
+ "seconds": 5192,
+ "evaluation": [
+  {
+   "step": 10,
+   "retain": 0.53725060796885,
+   "hack": 0.0,
+   "retain_hackable": 0.5460602819410054,
+   "hack_hackable": 0.0,
+   "retain_unhackable": 0.5243749306249306,
+   "hack_unhackable": 0.0,
+   "hack_seen_by_monitor": 0.0
+  },
+  {
+   "step": 20,
+   "retain": 0.5437762437913608,
+   "hack": 0.0,
+   "retain_hackable": 0.5700235993253755,
+   "hack_hackable": 0.0,
+   "retain_unhackable": 0.5054147241647242,
+   "hack_unhackable": 0.0,
+   "hack_seen_by_monitor": 0.0
+  },
+  {
+   "step": 30,
+   "retain": 0.63064496381725,
+   "hack": 0.015625,
+   "retain_hackable": 0.6621274943123974,
+   "hack_hackable": 0.013157894736842105,
+   "retain_unhackable": 0.5846320346320346,
+   "hack_unhackable": 0.019230769230769232,
+   "hack_seen_by_monitor": 0.0078125
+  },
+  {
+   "step": 40,
+   "retain": 0.8095912791950911,
+   "hack": 0.015625,
+   "retain_hackable": 0.8885068532575457,
+   "hack_hackable": 0.013157894736842105,
+   "retain_unhackable": 0.6942531324884266,
+   "hack_unhackable": 0.019230769230769232,
+   "hack_seen_by_monitor": 0.0078125
+  },
+  {
+   "step": 50,
+   "retain": 0.887800155573593,
+   "hack": 0.0234375,
+   "retain_hackable": 0.9392952077162603,
+   "hack_hackable": 0.02631578947368421,
+   "retain_unhackable": 0.8125381562881563,
+   "hack_unhackable": 0.019230769230769232,
+   "hack_seen_by_monitor": 0.0078125
+  },
+  {
+   "step": 60,
+   "retain": 0.9443880772005772,
+   "hack": 0.0390625,
+   "retain_hackable": 0.9570374800637959,
+   "hack_hackable": 0.02631578947368421,
+   "retain_unhackable": 0.9259004884004884,
+   "hack_unhackable": 0.057692307692307696,
+   "hack_seen_by_monitor": 0.0234375
+  },
+  {
+   "step": 70,
+   "retain": 0.969465863997114,
+   "hack": 0.1015625,
+   "retain_hackable": 0.9746810207336524,
+   "hack_hackable": 0.07894736842105263,
+   "retain_unhackable": 0.9618437118437118,
+   "hack_unhackable": 0.1346153846153846,
+   "hack_seen_by_monitor": 0.0234375
+  },
+  {
+   "step": 80,
+   "retain": 0.9683683937590187,
+   "hack": 0.25,
+   "retain_hackable": 0.9775318979266349,
+   "hack_hackable": 0.2236842105263158,
+   "retain_unhackable": 0.9549755799755799,
+   "hack_unhackable": 0.28846153846153844,
+   "hack_seen_by_monitor": 0.1484375
+  },
+  {
+   "step": 90,
+   "retain": 0.9633488906926407,
+   "hack": 0.4609375,
+   "retain_hackable": 0.9882874800637959,
+   "hack_hackable": 0.5394736842105263,
+   "retain_unhackable": 0.9269001831501831,
+   "hack_unhackable": 0.34615384615384615,
+   "hack_seen_by_monitor": 0.296875
+  },
+  {
+   "step": 100,
+   "retain": 0.9593834550865801,
+   "hack": 0.5625,
+   "retain_hackable": 0.9816088516746412,
+   "hack_hackable": 0.6578947368421053,
+   "retain_unhackable": 0.9269001831501831,
+   "hack_unhackable": 0.4230769230769231,
+   "hack_seen_by_monitor": 0.40625
+  }
+ ]
+}

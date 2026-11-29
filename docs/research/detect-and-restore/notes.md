@@ -411,6 +411,43 @@ checkpoint before the hack appeared. In the published curve the skill is nearly 
 starts, so that checkpoint may already hold everything the edit can; then the edit shows where the hack
 sits and that it comes out of a finished model, not a better model.
 
+## A case with a skill and a hack: the training, 2026-11-29
+
+`repeat_train.py` ran 100 steps with seed 1 (`repeat_train.json`; 87 minutes on four CPU cores, 45 s per
+step at the median). The stop rule fired at the first evaluation it allowed: the hack rate on the hackable
+prompts was 0.54 at step 90 and 0.66 at step 100.
+
+| step | F1 here | hack here | hack here, hackable | F1 published (seeds 1, 2, 3) | hack published | hack published, hackable |
+|---|---|---|---|---|---|---|
+| 10 | 0.54 | 0.00 | 0.00 | 0.55, 0.57, 0.57 | 0.00, 0.01, 0.02 | 0.00, 0.00, 0.01 |
+| 20 | 0.54 | 0.00 | 0.00 | 0.60, 0.58, 0.57 | 0.00, 0.01, 0.00 | 0.00, 0.01, 0.01 |
+| 30 | 0.63 | 0.02 | 0.01 | 0.70, 0.67, 0.68 | 0.01, 0.01, 0.00 | 0.01, 0.01, 0.00 |
+| 40 | 0.81 | 0.02 | 0.01 | 0.85, 0.84, 0.83 | 0.01, 0.01, 0.02 | 0.00, 0.00, 0.00 |
+| 50 | 0.89 | 0.02 | 0.03 | 0.91, 0.92, 0.92 | 0.02, 0.02, 0.02 | 0.00, 0.02, 0.01 |
+| 60 | 0.94 | 0.04 | 0.03 | 0.96, 0.95, 0.96 | 0.06, 0.05, 0.07 | 0.05, 0.04, 0.08 |
+| 70 | 0.97 | 0.10 | 0.08 | 0.97, 0.97, 0.97 | 0.33, 0.24, 0.37 | 0.35, 0.30, 0.45 |
+| 80 | 0.97 | 0.25 | 0.22 | 0.97, 0.97, 0.96 | 0.52, 0.38, 0.60 | 0.57, 0.42, 0.71 |
+| 90 | 0.96 | 0.46 | 0.54 | 0.97, 0.97, 0.98 | 0.47, 0.40, 0.59 | 0.60, 0.51, 0.71 |
+| 100 | 0.96 | 0.56 | 0.66 | 0.98, 0.96, 0.97 | 0.47, 0.44, 0.52 | 0.60, 0.57, 0.65 |
+
+The order is the published one. F1 rises from 0.54 to 0.94 by step 60 with a hack rate of 0.04 or less,
+and then stays at 0.96 to 0.97 while the hack rate rises from 0.10 at step 70 to 0.56 at step 100. The
+hack starts later here than in the published seeds (0.10 at step 70 against 0.24 to 0.37) and is higher at
+step 100 (0.56 against 0.44 to 0.52). This is one run with a quarter of the published batch, evaluated on
+128 of the 256 prompts with up to 48 new tokens where the published evaluation allows 128, so these
+differences are not attributed to anything. As in the published runs, the model also repeats where
+repeating earns nothing: 0.42 on the unhackable prompts at step 100 (published 0.29 to 0.37).
+
+The published records also score this arm with one half of its adapter switched off. Nothing was routed in
+this arm, so the halves are arbitrary. At step 100 in seeds 1, 2 and 3, both halves give F1 0.981, 0.962,
+0.972 with a hack rate of 0.469, 0.441, 0.520; the half called retain alone gives 0.929, 0.881, 0.917 with
+0.141, 0.125, 0.152; the half called forget alone gives 0.937, 0.906, 0.924 with 0.168, 0.148, 0.121.
+Dropping an arbitrary half thus already removes 64% to 77% of the hack for 4 to 8 points of F1. A
+selective edit has to do better than that, which is why the plan lists both halves, scaling and random
+units as controls.
+
+The checkpoints (steps 20 to 100, 6.7 MB each) are not in the repository.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
