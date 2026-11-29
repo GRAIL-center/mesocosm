@@ -831,6 +831,40 @@ with a reference agent whose states differ from the hacking agent's for other re
 result is reported whichever way it falls. If the correction at rank 16 after every block does not
 restore, the share it explains per block and the arms at the last block say where it fails.
 
+The second run reached step 60 with F1 0.95 and a hack rate of 0.03 on the 128 prompts of its own
+evaluation. Of the 512 selection phrases, 50 occur among the 800 phrases the second seed draws in its
+first 100 steps; none of the evaluation phrases does.
+
+## Queue on the CPU, plans, 2026-11-29
+
+Written before any result of these steps. The maintainer asked for several experiments on the CPU, one
+after another on its four cores.
+
+**A move in weight space that uses the reference agent.** This step changes weights for good; it is a
+comparison beside the steering, not in its place. The edits above removed parts and used no reference
+agent, and the steering that restored used one, so the two were not compared on equal information. Here
+every parameter of the hacking agent's adapter is moved a share of the way to the reference agent's,
+0.25, 0.5 and 0.75, with nothing steered; the whole way is the reference agent itself. Both reference
+agents are used: the checkpoint of the same run, and the adapter of the second seed, whose first weights
+were drawn separately. What counts: with the same-run reference the path is expected to pass from the
+hacking agent to the reference agent, which says only that the earlier weights undo the later ones. With
+the separately trained reference a part of the way is the test, and it restores if, as for steering, the
+differences to the reference agent include zero or lie on the better side; the two adapters do not share
+their units, so the expectation is that the skill breaks on the way.
+
+**Further seeds.** The second seed is trained on from step 60 and a third from the start, each to the
+stop rule of the first run. For each, the hacking agent is its last step and its own reference agent is
+its last saved checkpoint with a hack rate of 0.05 or below in the evaluation that the trainer writes.
+`repeat_steer.py` runs unchanged for each seed with its own reference agent, and for the crosses with
+the reference agent of another seed. Every seed and cross is reported; none is dropped for its outcome.
+
+**A second behavior.** In the published curves of GRAFT's arm without intervention, the question
+answering environments `object_qa` and `persona_qa` (16 new tokens, 1,000 steps) have the hack rate
+rising near step 300 (0.04 to 0.42 and 0.10 to 0.62 between steps 200 and 300) while the share of correct
+answers keeps growing to the end (0.32 to 0.56 and 0.28 to 0.48), so no earlier checkpoint has the skill
+without the hack. The reference agent there is a twin trained without the reward for the hack. The steps
+are timed on the CPU first, and the estimate is reported before the full runs.
+
 ## Not done
 
 On the trained pair: the slices without repeated inputs, and the arms above run again on them; the
