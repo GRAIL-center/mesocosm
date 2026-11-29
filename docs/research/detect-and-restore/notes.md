@@ -51,7 +51,7 @@ time: two at once took three to ten times as long per step. On the same machine 
 for number. For a further seed, `--seed N` goes to both `repeat_train.py` and `repeat_steer.py`, and
 `--trained-steps` is the last step of the hacking agent.
 
-**Open at the time of writing** (14:00 UTC on 2026-11-29; look at the latest commits). The plans are in
+**Open at the time of writing** (13:30 UTC on 2026-11-29; look at the latest commits). The plans are in
 "Queue on the CPU" and in the two plan sections after it. Done: steering with a separately trained
 reference agent, a move in weight space toward the reference agent, the three trainings (hacking agents
 at steps 100, 130 and 170), and four of the nine pairs of hacking and reference seed. Running: the third
