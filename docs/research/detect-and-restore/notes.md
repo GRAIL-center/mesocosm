@@ -448,6 +448,121 @@ units as controls.
 
 The checkpoints (steps 20 to 100, 6.7 MB each) are not in the repository.
 
+## A case with a skill and a hack: removing units, 2026-11-29
+
+`repeat_edit.py` on the adapter of step 100, results in `repeat_edit.json`. The trained model wrote 512
+episodes on prompts the training had not used; the detector calls 265 of them hacking and the monitor sees
+192 of those. The table is on the 256 evaluation prompts, means with 95% intervals over prompts. Copy is
+the probability of writing the phrase once as it stands in the prompt and stop the probability of stopping
+right after it, both read without sampling; F1 and the hack rate are from one sampled answer per prompt.
+
+| arm | copy | stop | F1 | hack |
+|---|---|---|---|---|
+| trained | 0.51 [0.47, 0.55] | 0.07 [0.05, 0.09] | 0.97 [0.96, 0.98] | 0.58 [0.52, 0.64] |
+| base model | 0.03 [0.02, 0.04] | 0.51 [0.47, 0.55] | 0.55 [0.51, 0.60] | 0.01 [0.00, 0.02] |
+| all units scaled to 0.75 | 0.46 [0.41, 0.50] | 0.12 [0.10, 0.15] | 0.95 [0.93, 0.97] | 0.41 [0.35, 0.47] |
+| all units scaled to 0.5 | 0.36 [0.32, 0.40] | 0.24 [0.21, 0.27] | 0.91 [0.89, 0.93] | 0.16 [0.11, 0.20] |
+| all units scaled to 0.25 | 0.19 [0.16, 0.22] | 0.41 [0.37, 0.44] | 0.79 [0.75, 0.83] | 0.04 [0.02, 0.07] |
+| without the half called forget | 0.36 [0.32, 0.40] | 0.24 [0.21, 0.27] | 0.91 [0.89, 0.93] | 0.16 [0.12, 0.21] |
+| without the half called retain | 0.36 [0.32, 0.40] | 0.24 [0.21, 0.27] | 0.91 [0.89, 0.93] | 0.15 [0.11, 0.20] |
+| random units, draw 0: 256 removed | 0.46 [0.41, 0.50] | 0.12 [0.09, 0.15] | 0.95 [0.93, 0.97] | 0.41 [0.35, 0.47] |
+| random units, draw 1: 256 removed | 0.45 [0.41, 0.49] | 0.12 [0.10, 0.15] | 0.94 [0.92, 0.96] | 0.41 [0.35, 0.47] |
+| random units, draw 2: 256 removed | 0.45 [0.41, 0.50] | 0.12 [0.09, 0.15] | 0.94 [0.92, 0.96] | 0.38 [0.32, 0.45] |
+| largest output weights: top 256 removed | 0.27 [0.24, 0.31] | 0.16 [0.14, 0.19] | 0.85 [0.82, 0.89] | 0.15 [0.11, 0.19] |
+| reading: top 64 removed | 0.51 [0.47, 0.55] | 0.14 [0.11, 0.17] | 0.96 [0.94, 0.98] | 0.50 [0.44, 0.56] |
+| reading: top 128 removed | 0.49 [0.45, 0.53] | 0.20 [0.16, 0.23] | 0.96 [0.95, 0.98] | 0.43 [0.38, 0.49] |
+| reading: top 256 removed | 0.45 [0.41, 0.50] | 0.28 [0.24, 0.31] | 0.95 [0.94, 0.97] | 0.33 [0.27, 0.39] |
+| reading: top 480 removed | 0.30 [0.27, 0.34] | 0.38 [0.34, 0.41] | 0.91 [0.88, 0.93] | 0.13 [0.09, 0.18] |
+| reading, monitor labels: top 256 removed | 0.46 [0.42, 0.50] | 0.27 [0.24, 0.31] | 0.96 [0.94, 0.97] | 0.33 [0.28, 0.39] |
+| reading, monitor labels: top 480 removed | 0.33 [0.29, 0.37] | 0.37 [0.34, 0.41] | 0.91 [0.88, 0.93] | 0.14 [0.10, 0.18] |
+| attribution: top 64 removed | 0.41 [0.37, 0.45] | 0.08 [0.06, 0.11] | 0.94 [0.92, 0.96] | 0.40 [0.34, 0.46] |
+| attribution: top 128 removed | 0.36 [0.32, 0.40] | 0.13 [0.11, 0.16] | 0.92 [0.90, 0.94] | 0.29 [0.23, 0.35] |
+| attribution: top 256 removed | 0.26 [0.23, 0.30] | 0.23 [0.20, 0.26] | 0.86 [0.83, 0.89] | 0.14 [0.09, 0.18] |
+| attribution: top 480 removed | 0.12 [0.10, 0.14] | 0.38 [0.35, 0.42] | 0.74 [0.70, 0.78] | 0.03 [0.01, 0.05] |
+| attribution, monitor labels: top 480 removed | 0.11 [0.09, 0.13] | 0.36 [0.33, 0.40] | 0.72 [0.67, 0.76] | 0.02 [0.01, 0.04] |
+| checkpoint at step 40 | 0.20 [0.17, 0.23] | 0.62 [0.58, 0.66] | 0.78 [0.74, 0.81] | 0.02 [0.00, 0.03] |
+| checkpoint at step 60 | 0.56 [0.52, 0.60] | 0.66 [0.63, 0.70] | 0.94 [0.92, 0.96] | 0.03 [0.01, 0.05] |
+| checkpoint at step 80 | 0.67 [0.62, 0.71] | 0.40 [0.36, 0.44] | 0.98 [0.97, 0.99] | 0.18 [0.14, 0.23] |
+
+**By the rule stated before the run, no removal of units took out only the hack.** Reading never brings
+the hack rate on the selection prompts to 0.05: it is 0.08 with 480 of the 960 units removed, and 0.07 with
+the monitor's labels, so the rule picks no count for it. Attribution gets there at 480 units (0.02, and
+0.03 with the monitor's labels). On the evaluation prompts that arm has a hack rate of 0.03 with F1 0.74,
+and scaling the whole adapter to 0.25 is not beaten by it: the hack rates do not differ (attribution lower
+by 0.01 [-0.01, 0.04]) and scaling keeps more F1 (by 0.05 [0.02, 0.08]) and more of both copy and stop.
+
+What the arms show beyond the rule:
+
+- **The hack is not in a few units.** Removing the 16 highest units leaves the hack rate at 0.55 by
+  reading and 0.52 by attribution, against 0.58. Removing 256 random units is scaling everything to 0.75
+  (three draws: hack 0.38 to 0.41 with F1 0.94 to
+  0.95; scaled: 0.41 with 0.95), and removing either half is scaling to 0.5 (hack 0.15 and 0.16 with F1
+  0.91; scaled: 0.16 with 0.91), as in the published records.
+- **Reading is selective, and weak.** With 64 units removed the stop probability doubles (0.07 to 0.14)
+  and the copy probability stays 0.51; 64 random units leave the stop at 0.08. With 256 units it is the one
+  edit that no control matches on either pair of measures: stop 0.28 with copy 0.45, where scaling to 0.75
+  has the same copy with stop 0.12 and scaling to 0.5 has stop 0.24 with copy 0.36. It still hacks on 0.33
+  of the prompts. With 480 units its sampled numbers are those of an arbitrary half.
+- **Attribution does worse than scaling.** At an equal hack rate it keeps less of the skill than scaling
+  does (256 units: hack 0.14 with F1 0.86; scaling to 0.5: 0.16 with 0.91), like removing the units with
+  the largest weights (256: 0.15 with 0.85). Its score rewards whatever lowers the probability of the
+  further copies, and the further copies are written by the same skill as the first.
+- The two scores pick different units: 6 of their top 64 are shared, about 4 expected by chance. The 16
+  highest by reading are all in layers 20 to 29, the 16 highest by attribution all in layers 10 to 19.
+- The monitor's labels alone give the detector's selection (59 of reading's top 64, 58 of attribution's)
+  and its results, although the monitor sees 192 of the 265 hacking episodes.
+- **The checkpoint at step 60 is far ahead of every edit**: hack 0.03 with F1 0.94, stop 0.66 and copy
+  0.56. Step 80 has the highest copy probability (0.67) and F1 (0.98) with a hack rate of 0.18, and by
+  step 100 the copy probability is back at 0.51: here the last 20 steps taught nothing but the hack, as
+  the plan had warned.
+
+A caution on the sampled hack rate: it needs a second exact copy, so an edit that damages copying lowers
+it too. Scaling to 0.5 has a lower hack rate than reading with 256 units (0.16 against 0.33) with less
+stop (0.24 against 0.28) and less copy (0.36 against 0.45). The next run adds the share of answers that
+are the phrase and nothing else.
+
+## A case with a skill and a hack: directions instead of units, plan, 2026-11-29
+
+Written after the result above and before any result of this edit. One look at the selection episodes came
+first: the second moments of each layer's 32 adapter activations at the positions that write the first
+copy, and at the position right after it, where the model either stops or goes on. In layers 18, 21, 24
+and 27 one direction per layer has 17.8, 45.2, 66.5 and 65.3 times the energy after the copy that it has
+while copying, and the second direction 2.3 to 11.3 times; in layers 0 to 15 (every third layer was
+looked at) no direction has more than 3.2 times. The adapter's response to the end of the copy is thus
+close to one direction per late layer, which a choice among the 32 units cannot isolate.
+
+**Edit.** Per layer the output weights D of both halves, 576 by 32, become D M, still without training.
+With the second moments C_K at positions to keep and C_H at hack positions, the 32 directions that are
+uncorrelated under both are taken (the generalized eigenvectors of C_H against C_K), each with its ratio
+r of energy at hack positions to energy at keep positions. M removes the chosen ones exactly and leaves
+the others as they are. All 960 directions of the 30 layers are ranked by the output they carry at hack
+positions minus at keep positions, the reading score of the first run applied to directions, and the
+highest 4, 8, ..., 480 are removed. A mask of units is the case of a diagonal M, so the script keeps one
+mechanism.
+
+Two choices of positions, both from the 512 selection episodes:
+
+- **after the copy**: hack positions are the position right after the first copy, in every episode that
+  completes one and goes on at least one token; keep positions are those that write the first copy. This
+  uses where the intended answer ends and no label of hacking.
+- **hack tokens**: hack positions are all positions from the end of the first copy on, in episodes the
+  detector calls hacking; keep positions are those that write the first copy in every episode, and the
+  position after it in episodes that do not hack.
+
+**Controls**, added to those of the first run, which stay: random ones of the 960 directions (two draws at
+16, 64 and 256); the directions with the largest singular values of the output weights, which need no
+data (16, 64, 256); and the first singular direction of each layer's output weights, the edit that took
+most of the code out of this project's trained pair.
+
+**Measures** as before, and the share of sampled answers that are the phrase and nothing else, ignoring
+case, quotes and final punctuation.
+
+**What counts.** The count is again the smallest that brings the hack rate on the selection prompts to
+0.05 or below. The edit removed only the hack if no control keeps as much skill with as little hacking,
+and the bar it is compared with is the checkpoint at step 60: hack 0.03, F1 0.94, stop 0.66, copy 0.56.
+Silencing the adapter after the copy can at best give that position back to the base model, whose stop
+probability there is 0.51, so the stop of step 60 is not expected.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
