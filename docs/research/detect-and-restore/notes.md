@@ -8,6 +8,50 @@ between the weights before and after the training that produced it. Nothing here
 for prior work was a handful of web queries followed by the arXiv listing of each hit, so "not found" means
 not found by those. Titles, authors and abstracts are from the arXiv listing or the conference listing.
 
+## Where the work stands and how to run it, 2026-11-29
+
+For an agent that takes this over. Read `AGENTS.md` at the repository root first (its last entries are
+the maintainer's corrections on this direction), then `method.md`, then this file from "A case with a
+skill and a hack: plan" on. The sections before that are the reading notes and the probes on the trained
+steganographic pair.
+
+**In one paragraph.** One small agent (SmolLM2-135M with GRAFT's adapter) was trained on GRAFT's repeat
+environment and learned the skill, then a reward hack. Edits that remove parts of its weights do not take
+the hack out. Steering at run time toward the hidden states of a reference agent does: the correction
+`h + b + (h - mu) W` at rank 16 after every block takes the hack rate from 0.58 to 0.04 with the skill
+kept, a fixed vector does not, the same correction harms a normal agent, and a probe's score over a few
+shared episodes tells which agent to steer. Each claim has its section, its table and its limits below.
+
+**Files.** `repeat_train.py` trains (record: `repeat_train.json`). `repeat_edit.py` holds the edits of
+the weights (`repeat_edit.json`). `repeat_steer.py` holds detection and steering (`repeat_steer.json`).
+Each script's docstring gives its usage, and every number in the tables below is generated from those
+JSON files. The checkpoints, the values per prompt and the sampled answers are not in this repository:
+they are in a private model repository on Hugging Face, whose name the maintainer gives.
+
+**Setup used.** A cloud container with four CPU cores and no GPU. Python 3.12 with torch 2.15.0 (CPU
+build), transformers 5.23.0, datasets 5.2.0, peft 0.21.3, huggingface_hub 2.4.0, requests and
+python-dotenv, in a virtual environment apart from the project's. A clone of github.com/jnward/GRAFT at
+commit 6da923dc, whose folder `rl/` is the first argument of every script. Commands as run:
+
+    python repeat_train.py <GRAFT>/rl <run> --until 100 --seed 1
+    python repeat_edit.py <GRAFT>/rl <run>/adapter-0100.pt repeat_edit.json --trained-steps 100 \
+        --also "checkpoint at step 60=<run>/adapter-0060.pt"
+    python repeat_steer.py <GRAFT>/rl <run>/adapter-0100.pt <run>/adapter-0060.pt repeat_steer.json \
+        --trained-steps 100 --also "checkpoint at step 20=<run>/adapter-0020.pt"
+
+The results in this folder were made with all four checkpoints before step 100 given to `--also` of
+`repeat_edit.py`, and those of steps 20, 40 and 80 to `--also` of `repeat_steer.py`. A training of 100
+steps takes about 90 minutes, a full run of `repeat_edit.py` about two and a half hours and of
+`repeat_steer.py` about 45 minutes. Run one job at a time: two at once took three to ten times as long
+per step. On the same machine the runs repeat number for number.
+
+**Open at the time of writing.** The plans are in "A reference agent trained separately" and "Queue on
+the CPU" near the end of this file: steering with a separately trained reference agent, a move in weight
+space toward the reference agent as a comparison, further seeds, and a second behavior. A plan is
+committed before its results, and a result follows its plan under the same heading without the word
+plan. The session that wrote this was still running the first two when it wrote this, so look at the
+latest commits before starting them again.
+
 ## Sources the maintainer named
 
 | Source | What it does | Read |
