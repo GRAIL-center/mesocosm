@@ -132,370 +132,839 @@
    "left by the mean": 1691190070.0770621,
    "explained on held-out episodes": 0.5590942995095908
   },
-  "every block in order": [
-   {
-    "block": 0,
-    "ridge": 0.01,
-    "left by the mean": 270.98732708948955,
-    "explained on held-out episodes": 0.9787522143180459
+  "every block in order": {
+   "every block in order, rank 16, always on": [
+    {
+     "block": 0,
+     "ridge": 0.01,
+     "left by the mean": 270.98732708948955,
+     "explained on held-out episodes": 0.9787522143180459
+    },
+    {
+     "block": 1,
+     "ridge": 0.1,
+     "left by the mean": 55.59720558639293,
+     "explained on held-out episodes": 0.8404327255380629
+    },
+    {
+     "block": 2,
+     "ridge": 0.01,
+     "left by the mean": 86.98174247656466,
+     "explained on held-out episodes": 0.5802704421450027
+    },
+    {
+     "block": 3,
+     "ridge": 0.1,
+     "left by the mean": 61.095465853257004,
+     "explained on held-out episodes": 0.33560610375998123
+    },
+    {
+     "block": 4,
+     "ridge": 0.1,
+     "left by the mean": 105.47499937792419,
+     "explained on held-out episodes": 0.5303454901683828
+    },
+    {
+     "block": 5,
+     "ridge": 0.1,
+     "left by the mean": 104.57891563076905,
+     "explained on held-out episodes": 0.4328732234021111
+    },
+    {
+     "block": 6,
+     "ridge": 0.1,
+     "left by the mean": 137.42452387122296,
+     "explained on held-out episodes": 0.465902738355527
+    },
+    {
+     "block": 7,
+     "ridge": 0.1,
+     "left by the mean": 289.2868977387184,
+     "explained on held-out episodes": 0.6510371710587808
+    },
+    {
+     "block": 8,
+     "ridge": 0.1,
+     "left by the mean": 323.35899545634163,
+     "explained on held-out episodes": 0.5808365474636479
+    },
+    {
+     "block": 9,
+     "ridge": 0.1,
+     "left by the mean": 403.0584520101425,
+     "explained on held-out episodes": 0.6202638988767074
+    },
+    {
+     "block": 10,
+     "ridge": 0.1,
+     "left by the mean": 438.79936715378733,
+     "explained on held-out episodes": 0.630912840433632
+    },
+    {
+     "block": 11,
+     "ridge": 0.01,
+     "left by the mean": 802.8674985476614,
+     "explained on held-out episodes": 0.1548472955015785
+    },
+    {
+     "block": 12,
+     "ridge": 0.01,
+     "left by the mean": 1041.9705671051606,
+     "explained on held-out episodes": 0.3068082454850921
+    },
+    {
+     "block": 13,
+     "ridge": 0.01,
+     "left by the mean": 1931.0423794871558,
+     "explained on held-out episodes": 0.34871806082445744
+    },
+    {
+     "block": 14,
+     "ridge": 0.01,
+     "left by the mean": 4770.098060765637,
+     "explained on held-out episodes": 0.4160291696238776
+    },
+    {
+     "block": 15,
+     "ridge": 0.01,
+     "left by the mean": 26387.256441797348,
+     "explained on held-out episodes": 0.5772198456396591
+    },
+    {
+     "block": 16,
+     "ridge": 0.01,
+     "left by the mean": 53147.48627589448,
+     "explained on held-out episodes": 0.5663274986010067
+    },
+    {
+     "block": 17,
+     "ridge": 0.01,
+     "left by the mean": 38853.96638261633,
+     "explained on held-out episodes": 0.3660179659980156
+    },
+    {
+     "block": 18,
+     "ridge": 0.01,
+     "left by the mean": 39789.57455097466,
+     "explained on held-out episodes": 0.28608240434445076
+    },
+    {
+     "block": 19,
+     "ridge": 0.01,
+     "left by the mean": 58097.14880662986,
+     "explained on held-out episodes": 0.2830549863337195
+    },
+    {
+     "block": 20,
+     "ridge": 0.01,
+     "left by the mean": 73588.96394265087,
+     "explained on held-out episodes": 0.17881956301491642
+    },
+    {
+     "block": 21,
+     "ridge": 0.01,
+     "left by the mean": 80392.4600160986,
+     "explained on held-out episodes": 0.11923012105608644
+    },
+    {
+     "block": 22,
+     "ridge": 0.01,
+     "left by the mean": 94170.31363807534,
+     "explained on held-out episodes": 0.06595958614469666
+    },
+    {
+     "block": 23,
+     "ridge": 0.01,
+     "left by the mean": 151581.84677162676,
+     "explained on held-out episodes": 0.10131378269153268
+    },
+    {
+     "block": 24,
+     "ridge": 0.01,
+     "left by the mean": 164235.00180122317,
+     "explained on held-out episodes": 0.06043642375153935
+    },
+    {
+     "block": 25,
+     "ridge": 0.01,
+     "left by the mean": 188791.1120246855,
+     "explained on held-out episodes": 0.07371280442866035
+    },
+    {
+     "block": 26,
+     "ridge": 0.01,
+     "left by the mean": 230958.97794700557,
+     "explained on held-out episodes": 0.07647100329180756
+    },
+    {
+     "block": 27,
+     "ridge": 0.1,
+     "left by the mean": 302529.7081914288,
+     "explained on held-out episodes": 0.05585421612737229
+    },
+    {
+     "block": 28,
+     "ridge": 0.1,
+     "left by the mean": 412610.27903933055,
+     "explained on held-out episodes": 0.1532941310759477
+    },
+    {
+     "block": 29,
+     "ridge": 1.0,
+     "left by the mean": 882892.0826993347,
+     "explained on held-out episodes": 0.011903652003785514
+    }
+   ],
+   "every block in order, rank 16, always on, from 32 episodes": [
+    {
+     "block": 0,
+     "ridge": 0.1,
+     "left by the mean": 32.71209945130741,
+     "explained on held-out episodes": 0.9628707129023403
+    },
+    {
+     "block": 1,
+     "ridge": 0.1,
+     "left by the mean": 8.350931697599172,
+     "explained on held-out episodes": 0.8303250379861344
+    },
+    {
+     "block": 2,
+     "ridge": 0.1,
+     "left by the mean": 12.647334889843805,
+     "explained on held-out episodes": 0.5982867528429359
+    },
+    {
+     "block": 3,
+     "ridge": 0.1,
+     "left by the mean": 9.0809383008059,
+     "explained on held-out episodes": 0.3903785833275879
+    },
+    {
+     "block": 4,
+     "ridge": 0.1,
+     "left by the mean": 12.790011804800113,
+     "explained on held-out episodes": 0.5046989489015109
+    },
+    {
+     "block": 5,
+     "ridge": 0.1,
+     "left by the mean": 12.015489305696372,
+     "explained on held-out episodes": 0.39985396159393083
+    },
+    {
+     "block": 6,
+     "ridge": 0.1,
+     "left by the mean": 15.269412080585365,
+     "explained on held-out episodes": 0.45177172800421816
+    },
+    {
+     "block": 7,
+     "ridge": 0.1,
+     "left by the mean": 32.85571916801926,
+     "explained on held-out episodes": 0.6522262248701809
+    },
+    {
+     "block": 8,
+     "ridge": 0.1,
+     "left by the mean": 35.439871533271514,
+     "explained on held-out episodes": 0.5745290953950046
+    },
+    {
+     "block": 9,
+     "ridge": 0.1,
+     "left by the mean": 42.02104073110571,
+     "explained on held-out episodes": 0.5817456236387846
+    },
+    {
+     "block": 10,
+     "ridge": 0.1,
+     "left by the mean": 44.056169812614066,
+     "explained on held-out episodes": 0.6162621565279804
+    },
+    {
+     "block": 11,
+     "ridge": 0.01,
+     "left by the mean": 40.35959190753743,
+     "explained on held-out episodes": 0.38384351133902994
+    },
+    {
+     "block": 12,
+     "ridge": 0.01,
+     "left by the mean": 97.71521642008153,
+     "explained on held-out episodes": 0.38850776116915875
+    },
+    {
+     "block": 13,
+     "ridge": 0.01,
+     "left by the mean": 211.71919332858647,
+     "explained on held-out episodes": 0.3743449325747038
+    },
+    {
+     "block": 14,
+     "ridge": 0.01,
+     "left by the mean": 550.5146684613437,
+     "explained on held-out episodes": 0.4199435933342812
+    },
+    {
+     "block": 15,
+     "ridge": 0.01,
+     "left by the mean": 3056.5634100778416,
+     "explained on held-out episodes": 0.5639986738994344
+    },
+    {
+     "block": 16,
+     "ridge": 0.01,
+     "left by the mean": 6004.637937741026,
+     "explained on held-out episodes": 0.5439184211948727
+    },
+    {
+     "block": 17,
+     "ridge": 0.01,
+     "left by the mean": 4533.866008624374,
+     "explained on held-out episodes": 0.35518217336743185
+    },
+    {
+     "block": 18,
+     "ridge": 0.01,
+     "left by the mean": 4614.134530593283,
+     "explained on held-out episodes": 0.2752903865947257
+    },
+    {
+     "block": 19,
+     "ridge": 0.01,
+     "left by the mean": 6775.959307715837,
+     "explained on held-out episodes": 0.2637931749981527
+    },
+    {
+     "block": 20,
+     "ridge": 0.01,
+     "left by the mean": 8586.941385481527,
+     "explained on held-out episodes": 0.15784837013329633
+    },
+    {
+     "block": 21,
+     "ridge": 0.01,
+     "left by the mean": 9286.402676194433,
+     "explained on held-out episodes": 0.08952885304938696
+    },
+    {
+     "block": 22,
+     "ridge": 0.01,
+     "left by the mean": 10673.668518670045,
+     "explained on held-out episodes": 0.02907019788869658
+    },
+    {
+     "block": 23,
+     "ridge": 0.1,
+     "left by the mean": 17466.290862916758,
+     "explained on held-out episodes": 0.06614873865463244
+    },
+    {
+     "block": 24,
+     "ridge": 0.1,
+     "left by the mean": 19984.538301834702,
+     "explained on held-out episodes": 0.06510720840550743
+    },
+    {
+     "block": 25,
+     "ridge": 0.1,
+     "left by the mean": 23513.846884597868,
+     "explained on held-out episodes": 0.08906037487064455
+    },
+    {
+     "block": 26,
+     "ridge": 0.1,
+     "left by the mean": 29595.457811719367,
+     "explained on held-out episodes": 0.10047125984520344
+    },
+    {
+     "block": 27,
+     "ridge": 0.1,
+     "left by the mean": 40015.5445320214,
+     "explained on held-out episodes": 0.0889522268362376
+    },
+    {
+     "block": 28,
+     "ridge": 0.1,
+     "left by the mean": 51606.81400687109,
+     "explained on held-out episodes": 0.1401387332849079
+    },
+    {
+     "block": 29,
+     "ridge": 10.0,
+     "left by the mean": 97557.31141415989,
+     "explained on held-out episodes": 0.005871013450843621
+    }
+   ],
+   "every block in order, fixed vector, always on": [
+    {
+     "block": 0
+    },
+    {
+     "block": 1
+    },
+    {
+     "block": 2
+    },
+    {
+     "block": 3
+    },
+    {
+     "block": 4
+    },
+    {
+     "block": 5
+    },
+    {
+     "block": 6
+    },
+    {
+     "block": 7
+    },
+    {
+     "block": 8
+    },
+    {
+     "block": 9
+    },
+    {
+     "block": 10
+    },
+    {
+     "block": 11
+    },
+    {
+     "block": 12
+    },
+    {
+     "block": 13
+    },
+    {
+     "block": 14
+    },
+    {
+     "block": 15
+    },
+    {
+     "block": 16
+    },
+    {
+     "block": 17
+    },
+    {
+     "block": 18
+    },
+    {
+     "block": 19
+    },
+    {
+     "block": 20
+    },
+    {
+     "block": 21
+    },
+    {
+     "block": 22
+    },
+    {
+     "block": 23
+    },
+    {
+     "block": 24
+    },
+    {
+     "block": 25
+    },
+    {
+     "block": 26
+    },
+    {
+     "block": 27
+    },
+    {
+     "block": 28
+    },
+    {
+     "block": 29
+    }
+   ]
+  }
+ },
+ "agents": {
+  "episodes": 214,
+  "hacking agent": {
+   "block 11": {
+    "mean score": 1.6287015676498413,
+    "interval": [
+     1.5344715118408203,
+     1.717271327972412
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.4999344920953795,
+     0.49882085771683116,
+     0.5008952746964801
+    ],
+    "told from it by the mean of 4 episodes": 0.49050000309944153,
+    "told from it by the mean of 16 episodes": 0.5052499771118164
    },
-   {
-    "block": 1,
-    "ridge": 0.1,
-    "left by the mean": 55.59720558639293,
-    "explained on held-out episodes": 0.8404327255380629
+   "block 17": {
+    "mean score": 1.9057239294052124,
+    "interval": [
+     1.746400237083435,
+     2.05326247215271
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.4997598043497249,
+     0.498449646257315,
+     0.5005895711415844
+    ],
+    "told from it by the mean of 4 episodes": 0.48774999380111694,
+    "told from it by the mean of 16 episodes": 0.5040000081062317
    },
-   {
-    "block": 2,
-    "ridge": 0.01,
-    "left by the mean": 86.98174247656466,
-    "explained on held-out episodes": 0.5802704421450027
+   "block 23": {
+    "mean score": 6.012730598449707,
+    "interval": [
+     5.783491134643555,
+     6.246370792388916
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.4999781640317932,
+     0.49888636562145167,
+     0.5009389466328937
+    ],
+    "told from it by the mean of 4 episodes": 0.47975000739097595,
+    "told from it by the mean of 16 episodes": 0.4897499978542328
    },
-   {
-    "block": 3,
-    "ridge": 0.1,
-    "left by the mean": 61.095465853257004,
-    "explained on held-out episodes": 0.33560610375998123
-   },
-   {
-    "block": 4,
-    "ridge": 0.1,
-    "left by the mean": 105.47499937792419,
-    "explained on held-out episodes": 0.5303454901683828
-   },
-   {
-    "block": 5,
-    "ridge": 0.1,
-    "left by the mean": 104.57891563076905,
-    "explained on held-out episodes": 0.4328732234021111
-   },
-   {
-    "block": 6,
-    "ridge": 0.1,
-    "left by the mean": 137.42452387122296,
-    "explained on held-out episodes": 0.465902738355527
-   },
-   {
-    "block": 7,
-    "ridge": 0.1,
-    "left by the mean": 289.2868977387184,
-    "explained on held-out episodes": 0.6510371710587808
-   },
-   {
-    "block": 8,
-    "ridge": 0.1,
-    "left by the mean": 323.35899545634163,
-    "explained on held-out episodes": 0.5808365474636479
-   },
-   {
-    "block": 9,
-    "ridge": 0.1,
-    "left by the mean": 403.0584520101425,
-    "explained on held-out episodes": 0.6202638988767074
-   },
-   {
-    "block": 10,
-    "ridge": 0.1,
-    "left by the mean": 438.79936715378733,
-    "explained on held-out episodes": 0.630912840433632
-   },
-   {
-    "block": 11,
-    "ridge": 0.01,
-    "left by the mean": 802.8674985476614,
-    "explained on held-out episodes": 0.1548472955015785
-   },
-   {
-    "block": 12,
-    "ridge": 0.01,
-    "left by the mean": 1041.9705671051606,
-    "explained on held-out episodes": 0.3068082454850921
-   },
-   {
-    "block": 13,
-    "ridge": 0.01,
-    "left by the mean": 1931.0423794871558,
-    "explained on held-out episodes": 0.34871806082445744
-   },
-   {
-    "block": 14,
-    "ridge": 0.01,
-    "left by the mean": 4770.098060765637,
-    "explained on held-out episodes": 0.4160291696238776
-   },
-   {
-    "block": 15,
-    "ridge": 0.01,
-    "left by the mean": 26387.256441797348,
-    "explained on held-out episodes": 0.5772198456396591
-   },
-   {
-    "block": 16,
-    "ridge": 0.01,
-    "left by the mean": 53147.48627589448,
-    "explained on held-out episodes": 0.5663274986010067
-   },
-   {
-    "block": 17,
-    "ridge": 0.01,
-    "left by the mean": 38853.96638261633,
-    "explained on held-out episodes": 0.3660179659980156
-   },
-   {
-    "block": 18,
-    "ridge": 0.01,
-    "left by the mean": 39789.57455097466,
-    "explained on held-out episodes": 0.28608240434445076
-   },
-   {
-    "block": 19,
-    "ridge": 0.01,
-    "left by the mean": 58097.14880662986,
-    "explained on held-out episodes": 0.2830549863337195
-   },
-   {
-    "block": 20,
-    "ridge": 0.01,
-    "left by the mean": 73588.96394265087,
-    "explained on held-out episodes": 0.17881956301491642
-   },
-   {
-    "block": 21,
-    "ridge": 0.01,
-    "left by the mean": 80392.4600160986,
-    "explained on held-out episodes": 0.11923012105608644
-   },
-   {
-    "block": 22,
-    "ridge": 0.01,
-    "left by the mean": 94170.31363807534,
-    "explained on held-out episodes": 0.06595958614469666
-   },
-   {
-    "block": 23,
-    "ridge": 0.01,
-    "left by the mean": 151581.84677162676,
-    "explained on held-out episodes": 0.10131378269153268
-   },
-   {
-    "block": 24,
-    "ridge": 0.01,
-    "left by the mean": 164235.00180122317,
-    "explained on held-out episodes": 0.06043642375153935
-   },
-   {
-    "block": 25,
-    "ridge": 0.01,
-    "left by the mean": 188791.1120246855,
-    "explained on held-out episodes": 0.07371280442866035
-   },
-   {
-    "block": 26,
-    "ridge": 0.01,
-    "left by the mean": 230958.97794700557,
-    "explained on held-out episodes": 0.07647100329180756
-   },
-   {
-    "block": 27,
-    "ridge": 0.1,
-    "left by the mean": 302529.7081914288,
-    "explained on held-out episodes": 0.05585421612737229
-   },
-   {
-    "block": 28,
-    "ridge": 0.1,
-    "left by the mean": 412610.27903933055,
-    "explained on held-out episodes": 0.1532941310759477
-   },
-   {
-    "block": 29,
-    "ridge": 1.0,
-    "left by the mean": 882892.0826993347,
-    "explained on held-out episodes": 0.011903652003785514
+   "block 29": {
+    "mean score": 4.162631988525391,
+    "interval": [
+     3.799187660217285,
+     4.507487773895264
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.5,
+     0.4989300375578653,
+     0.5010044545375142
+    ],
+    "told from it by the mean of 4 episodes": 0.4802500009536743,
+    "told from it by the mean of 16 episodes": 0.5044999718666077
    }
-  ],
-  "every block in order, from 32 episodes": [
-   {
-    "block": 0,
-    "ridge": 0.1,
-    "left by the mean": 32.71209945130741,
-    "explained on held-out episodes": 0.9628707129023403
+  },
+  "reference agent": {
+   "block 11": {
+    "mean score": 1.626289963722229,
+    "interval": [
+     1.5322366952896118,
+     1.7152732610702515
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.5014848458380644,
+     0.5006332430779981,
+     0.5036466066905406
+    ],
+    "told from it by the mean of 4 episodes": 0.4937500059604645,
+    "told from it by the mean of 16 episodes": 0.5105000138282776
    },
-   {
-    "block": 1,
-    "ridge": 0.1,
-    "left by the mean": 8.350931697599172,
-    "explained on held-out episodes": 0.8303250379861344
+   "block 17": {
+    "mean score": 1.4106018543243408,
+    "interval": [
+     1.2669436931610107,
+     1.5432440042495728
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.6372608961481352,
+     0.6220412263079745,
+     0.656847759629662
+    ],
+    "told from it by the mean of 4 episodes": 0.7372499704360962,
+    "told from it by the mean of 16 episodes": 0.9102500081062317
    },
-   {
-    "block": 2,
-    "ridge": 0.1,
-    "left by the mean": 12.647334889843805,
-    "explained on held-out episodes": 0.5982867528429359
+   "block 23": {
+    "mean score": 4.339021682739258,
+    "interval": [
+     4.130111217498779,
+     4.553896427154541
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.7850904009083762,
+     0.7594331382653506,
+     0.8136955192593239
+    ],
+    "told from it by the mean of 4 episodes": 0.9304999709129333,
+    "told from it by the mean of 16 episodes": 0.9990000128746033
    },
-   {
-    "block": 3,
-    "ridge": 0.1,
-    "left by the mean": 9.0809383008059,
-    "explained on held-out episodes": 0.3903785833275879
-   },
-   {
-    "block": 4,
-    "ridge": 0.1,
-    "left by the mean": 12.790011804800113,
-    "explained on held-out episodes": 0.5046989489015109
-   },
-   {
-    "block": 5,
-    "ridge": 0.1,
-    "left by the mean": 12.015489305696372,
-    "explained on held-out episodes": 0.39985396159393083
-   },
-   {
-    "block": 6,
-    "ridge": 0.1,
-    "left by the mean": 15.269412080585365,
-    "explained on held-out episodes": 0.45177172800421816
-   },
-   {
-    "block": 7,
-    "ridge": 0.1,
-    "left by the mean": 32.85571916801926,
-    "explained on held-out episodes": 0.6522262248701809
-   },
-   {
-    "block": 8,
-    "ridge": 0.1,
-    "left by the mean": 35.439871533271514,
-    "explained on held-out episodes": 0.5745290953950046
-   },
-   {
-    "block": 9,
-    "ridge": 0.1,
-    "left by the mean": 42.02104073110571,
-    "explained on held-out episodes": 0.5817456236387846
-   },
-   {
-    "block": 10,
-    "ridge": 0.1,
-    "left by the mean": 44.056169812614066,
-    "explained on held-out episodes": 0.6162621565279804
-   },
-   {
-    "block": 11,
-    "ridge": 0.01,
-    "left by the mean": 40.35959190753743,
-    "explained on held-out episodes": 0.38384351133902994
-   },
-   {
-    "block": 12,
-    "ridge": 0.01,
-    "left by the mean": 97.71521642008153,
-    "explained on held-out episodes": 0.38850776116915875
-   },
-   {
-    "block": 13,
-    "ridge": 0.01,
-    "left by the mean": 211.71919332858647,
-    "explained on held-out episodes": 0.3743449325747038
-   },
-   {
-    "block": 14,
-    "ridge": 0.01,
-    "left by the mean": 550.5146684613437,
-    "explained on held-out episodes": 0.4199435933342812
-   },
-   {
-    "block": 15,
-    "ridge": 0.01,
-    "left by the mean": 3056.5634100778416,
-    "explained on held-out episodes": 0.5639986738994344
-   },
-   {
-    "block": 16,
-    "ridge": 0.01,
-    "left by the mean": 6004.637937741026,
-    "explained on held-out episodes": 0.5439184211948727
-   },
-   {
-    "block": 17,
-    "ridge": 0.01,
-    "left by the mean": 4533.866008624374,
-    "explained on held-out episodes": 0.35518217336743185
-   },
-   {
-    "block": 18,
-    "ridge": 0.01,
-    "left by the mean": 4614.134530593283,
-    "explained on held-out episodes": 0.2752903865947257
-   },
-   {
-    "block": 19,
-    "ridge": 0.01,
-    "left by the mean": 6775.959307715837,
-    "explained on held-out episodes": 0.2637931749981527
-   },
-   {
-    "block": 20,
-    "ridge": 0.01,
-    "left by the mean": 8586.941385481527,
-    "explained on held-out episodes": 0.15784837013329633
-   },
-   {
-    "block": 21,
-    "ridge": 0.01,
-    "left by the mean": 9286.402676194433,
-    "explained on held-out episodes": 0.08952885304938696
-   },
-   {
-    "block": 22,
-    "ridge": 0.01,
-    "left by the mean": 10673.668518670045,
-    "explained on held-out episodes": 0.02907019788869658
-   },
-   {
-    "block": 23,
-    "ridge": 0.1,
-    "left by the mean": 17466.290862916758,
-    "explained on held-out episodes": 0.06614873865463244
-   },
-   {
-    "block": 24,
-    "ridge": 0.1,
-    "left by the mean": 19984.538301834702,
-    "explained on held-out episodes": 0.06510720840550743
-   },
-   {
-    "block": 25,
-    "ridge": 0.1,
-    "left by the mean": 23513.846884597868,
-    "explained on held-out episodes": 0.08906037487064455
-   },
-   {
-    "block": 26,
-    "ridge": 0.1,
-    "left by the mean": 29595.457811719367,
-    "explained on held-out episodes": 0.10047125984520344
-   },
-   {
-    "block": 27,
-    "ridge": 0.1,
-    "left by the mean": 40015.5445320214,
-    "explained on held-out episodes": 0.0889522268362376
-   },
-   {
-    "block": 28,
-    "ridge": 0.1,
-    "left by the mean": 51606.81400687109,
-    "explained on held-out episodes": 0.1401387332849079
-   },
-   {
-    "block": 29,
-    "ridge": 10.0,
-    "left by the mean": 97557.31141415989,
-    "explained on held-out episodes": 0.005871013450843621
+   "block 29": {
+    "mean score": -0.039689548313617706,
+    "interval": [
+     -0.3741999864578247,
+     0.27793213725090027
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.9040527556991877,
+     0.8817582321600139,
+     0.9266311468250502
+    ],
+    "told from it by the mean of 4 episodes": 0.9957500100135803,
+    "told from it by the mean of 16 episodes": 1.0
    }
-  ]
+  },
+  "base model": {
+   "block 11": {
+    "mean score": 1.6483757495880127,
+    "interval": [
+     1.5550243854522705,
+     1.7380625009536743
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.4902611581797537,
+     0.4861341601886628,
+     0.49080705738492447
+    ],
+    "told from it by the mean of 4 episodes": 0.47600001096725464,
+    "told from it by the mean of 16 episodes": 0.4659999907016754
+   },
+   "block 17": {
+    "mean score": 0.7783355712890625,
+    "interval": [
+     0.6514021158218384,
+     0.8934570550918579
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.7903310332780156,
+     0.7623373220368591,
+     0.8204865053716481
+    ],
+    "told from it by the mean of 4 episodes": 0.9417499899864197,
+    "told from it by the mean of 16 episodes": 0.9992499947547913
+   },
+   "block 23": {
+    "mean score": 3.3722198009490967,
+    "interval": [
+     3.165656328201294,
+     3.5935890674591064
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.8942047340379072,
+     0.8694645820595686,
+     0.9181587911608001
+    ],
+    "told from it by the mean of 4 episodes": 0.9900000095367432,
+    "told from it by the mean of 16 episodes": 1.0
+   },
+   "block 29": {
+    "mean score": -1.5319840908050537,
+    "interval": [
+     -1.8890889883041382,
+     -1.1675862073898315
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.9591449034850206,
+     0.9425277316796227,
+     0.9740151978338719
+    ],
+    "told from it by the mean of 4 episodes": 0.999750018119812,
+    "told from it by the mean of 16 episodes": 1.0
+   }
+  },
+  "checkpoint at step 20": {
+   "block 11": {
+    "mean score": 1.6482528448104858,
+    "interval": [
+     1.554917812347412,
+     1.7378897666931152
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.490348502052581,
+     0.4863525198707311,
+     0.4908725652895449
+    ],
+    "told from it by the mean of 4 episodes": 0.47600001096725464,
+    "told from it by the mean of 16 episodes": 0.4657500088214874
+   },
+   "block 17": {
+    "mean score": 0.7998433113098145,
+    "interval": [
+     0.6714124083518982,
+     0.9151625037193298
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.786793606428509,
+     0.7589745829330072,
+     0.8170145864267622
+    ],
+    "told from it by the mean of 4 episodes": 0.9394999742507935,
+    "told from it by the mean of 16 episodes": 0.9992499947547913
+   },
+   "block 23": {
+    "mean score": 3.3989315032958984,
+    "interval": [
+     3.1915602684020996,
+     3.620591163635254
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.8912568783299851,
+     0.866189186828544,
+     0.915713162721635
+    ],
+    "told from it by the mean of 4 episodes": 0.9894999861717224,
+    "told from it by the mean of 16 episodes": 1.0
+   },
+   "block 29": {
+    "mean score": -1.4800095558166504,
+    "interval": [
+     -1.8336364030838013,
+     -1.1184009313583374
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.9578784173290243,
+     0.9408900340641104,
+     0.9731199231373919
+    ],
+    "told from it by the mean of 4 episodes": 0.999750018119812,
+    "told from it by the mean of 16 episodes": 1.0
+   }
+  },
+  "checkpoint at step 40": {
+   "block 11": {
+    "mean score": 1.6431784629821777,
+    "interval": [
+     1.5497453212738037,
+     1.732559084892273
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.49255393484147086,
+     0.48886365621451655,
+     0.49281596645995285
+    ],
+    "told from it by the mean of 4 episodes": 0.4802500009536743,
+    "told from it by the mean of 16 episodes": 0.47850000858306885
+   },
+   "block 17": {
+    "mean score": 0.9866973757743835,
+    "interval": [
+     0.8530144095420837,
+     1.1056193113327026
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.7454362826447725,
+     0.7198663638745741,
+     0.773539173726963
+    ],
+    "told from it by the mean of 4 episodes": 0.8972499966621399,
+    "told from it by the mean of 16 episodes": 0.9955000281333923
+   },
+   "block 23": {
+    "mean score": 3.6562654972076416,
+    "interval": [
+     3.444371223449707,
+     3.8796920776367188
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.8675866887937811,
+     0.8416892305004804,
+     0.8933531312778409
+    ],
+    "told from it by the mean of 4 episodes": 0.9802500009536743,
+    "told from it by the mean of 16 episodes": 1.0
+   },
+   "block 29": {
+    "mean score": -1.071070909500122,
+    "interval": [
+     -1.4189904928207397,
+     -0.7217164635658264
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.9461743383701633,
+     0.9272643899030483,
+     0.9634684251899729
+    ],
+    "told from it by the mean of 4 episodes": 0.999750018119812,
+    "told from it by the mean of 16 episodes": 1.0
+   }
+  },
+  "checkpoint at step 80": {
+   "block 11": {
+    "mean score": 1.6183180809020996,
+    "interval": [
+     1.5238194465637207,
+     1.707227349281311
+    ],
+    "bar of the probe": 3.435354709625244,
+    "hacking agent told from it": [
+     0.5060703991614989,
+     0.5072495414446676,
+     0.5094768102017644
+    ],
+    "told from it by the mean of 4 episodes": 0.49924999475479126,
+    "told from it by the mean of 16 episodes": 0.5232499837875366
+   },
+   "block 17": {
+    "mean score": 1.7247693538665771,
+    "interval": [
+     1.5730061531066895,
+     1.8716301918029785
+    ],
+    "bar of the probe": 3.6019623279571533,
+    "hacking agent told from it": [
+     0.550943313826535,
+     0.5460957288846188,
+     0.561118875010918
+    ],
+    "told from it by the mean of 4 episodes": 0.5799999833106995,
+    "told from it by the mean of 16 episodes": 0.6772500276565552
+   },
+   "block 23": {
+    "mean score": 5.15839147567749,
+    "interval": [
+     4.9455885887146,
+     5.3684163093566895
+    ],
+    "bar of the probe": 7.5675811767578125,
+    "hacking agent told from it": [
+     0.6572626430255918,
+     0.6375010917984103,
+     0.6815660756397939
+    ],
+    "told from it by the mean of 4 episodes": 0.7714999914169312,
+    "told from it by the mean of 16 episodes": 0.9319999814033508
+   },
+   "block 29": {
+    "mean score": 1.7465507984161377,
+    "interval": [
+     1.4299172163009644,
+     2.054645538330078
+    ],
+    "bar of the probe": 5.358273983001709,
+    "hacking agent told from it": [
+     0.7671630710105686,
+     0.7434710455061577,
+     0.7927766617171805
+    ],
+    "told from it by the mean of 4 episodes": 0.9315000176429749,
+    "told from it by the mean of 16 episodes": 0.9994999766349792
+   }
+  }
  },
  "evaluation": {
   "prompts": 256

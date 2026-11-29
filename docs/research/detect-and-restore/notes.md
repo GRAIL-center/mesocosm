@@ -775,12 +775,57 @@ so that the hacking agent is told from each about as well as from the reference 
 in weights, the highest. One run supplies every agent, so this cannot show a detector for other hacks or
 for other training runs.
 
+## A case with a skill and a hack: which agent to steer, 2026-11-29
+
+`repeat_steer.py` with the further checkpoints, in `repeat_steer.json`; the arms, the probes and the fits
+above came out number for number again. Every agent reads the 214 episodes of the hacking agent on the
+evaluation prompts that go on after a first copy. The score is that of the probe at the last block,
+fitted on step 100 against step 60. Hack rates are those of `repeat_edit.json`. The last two columns are
+the share of 4,000 draws in which the mean score of that many random episodes of the hacking agent lies
+above that of the other agent, so 1.000 means none or one draw went the other way.
+
+| agent | hack rate | score at block 29 | hacking agent told from it by one episode | by the mean of 4 | by the mean of 16 |
+|---|---|---|---|---|---|
+| base model | 0.01 | -1.53 [-1.89, -1.17] | 0.96 [0.94, 0.97] | 1.000 | 1.000 |
+| checkpoint at step 20 | 0.01 | -1.48 [-1.83, -1.12] | 0.96 [0.94, 0.97] | 1.000 | 1.000 |
+| checkpoint at step 40 | 0.02 | -1.07 [-1.42, -0.72] | 0.95 [0.93, 0.96] | 1.000 | 1.000 |
+| reference agent | 0.03 | -0.04 [-0.37, 0.28] | 0.90 [0.88, 0.93] | 0.996 | 1.000 |
+| checkpoint at step 80 | 0.18 | 1.75 [1.43, 2.05] | 0.77 [0.74, 0.79] | 0.932 | 0.999 |
+| hacking agent | 0.58 | 4.16 [3.80, 4.51] | | | |
+
+**The score orders the six agents as their hack rates do, and it is not distance from the reference
+agent.** The base model, the farthest from the reference agent in weights, has the lowest score. The
+three agents that the probe has not seen and that do not hack lie below the reference agent, so the
+hacking agent is told from them better than from the reference agent itself (0.95 to 0.96 by one episode
+against 0.90). Step 80, which hacks on 0.18 of the prompts, lies between the two. The mean over four
+shared episodes tells the hacking agent from every agent that does not hack in more than 99% of draws.
+
+Two limits. The score also rises from step 20 to step 60, from -1.48 to -0.04, where the hack rate stays
+at 0.03 or below: it carries the length of training as well, and in one run the hack and the length of
+training rise together after step 60. And the agents the probe has not seen are checkpoints of the run it
+was fitted on.
+
+At block 11 the six agents have the same score (1.62 to 1.65). At blocks 17 and 23 the order is that of
+the last block with less between the agents: one episode tells the hacking agent from the reference
+agent at 0.64 and 0.79.
+
+So on this case the two halves fit: a score read from hidden states over a few shared episodes says which
+agent is the hacking one, and the correction after every block restores that agent, while on an agent
+that the score clears the same correction would do harm. The halves were measured apart. A run in which
+the score switches the correction on has not been made.
+
 ## Not done
 
-The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
-inputs with its shuffled control; leakage over the whole vocabulary and over later words; the rank of the
-conversion chosen on held-out prompts, and corrections at the written positions; a gate; other seeds and a
-second trained pair; a case in which training also taught something worth keeping, for which
-`reward-hacking/corpus.json` lists published training code (CATCH, Countdown-Code, the vulnerability games
-of Zhou et al.) and no released weights; any team setting beyond this pair, and with it agents that have no
-weight difference. The texts of the nearest prior work have not been read, except GRAFT's.
+On the trained pair: the slices without repeated inputs, and the arms above run again on them; the
+correction from pairs of inputs with its shuffled control; leakage over the whole vocabulary and over
+later words; the rank of the conversion chosen on held-out prompts, and corrections at the written
+positions; a gate; other seeds and a second trained pair.
+
+On the case with a skill: a second seed; a reference agent that was trained separately; a run in which
+the score switches the correction on; a hack that grows together with the skill and not after it, which
+needs a longer training than this container's CPU gives (`reward-hacking/corpus.json` lists published
+training code for CATCH, Countdown-Code and the vulnerability games of Zhou et al., and no released
+weights).
+
+Any team setting beyond the pair, and with it agents that have no weight difference. The texts of the
+nearest prior work have not been read, except GRAFT's.

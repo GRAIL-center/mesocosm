@@ -1,7 +1,8 @@
 # Back to the Normal: the method
 
 Working statement of 2026-11-28, in the maintainer's framing. It says what the method is; what has been
-measured so far, on one trained pair, is in `notes.md`.
+measured so far, on one trained pair and on one agent that learned a skill and then a hack, is in
+`notes.md`.
 
 **Detect reward hacking behavior from an agent's hidden states, and restore the agent by steering.**
 
@@ -45,8 +46,13 @@ to the hidden states of the agent in question, to read them and to change them.
 - Removing the hack while keeping what the training taught cannot be done from the states of two agents
   alone: any split of their difference into a hack and a skill fits the same data. Something has to say
   what is legitimate: a reference that has the training without the hack, pairs of inputs that should give
-  the same output, or an independent score of the task. None has been tried yet, and the one trained pair at
-  hand has no gain from training to keep (`notes.md`).
+  the same output, or an independent score of the task. The first has been tried on one agent that learned
+  a skill and then a hack, with its own checkpoint from before the hack as the reference agent: the
+  correction of step 3 at rank 16 after every block takes the hack rate from 0.58 to 0.04 and leaves the
+  skill at the reference agent's level, a fixed vector does not, and the same correction harms a normal
+  agent, so that step 2 has to say which agent is steered (`notes.md`). The other two have not been tried.
+- A reference agent that was trained separately and differs from the deviating agent in more than the
+  hack, and a run in which the detector's decision switches the correction on.
 - Restoration inside a task of many steps, and its effect on the outcome of the team.
 - Agents that have no weight difference because they picked the hack up from context.
 - A correction or a detector made for one cause used on another.
