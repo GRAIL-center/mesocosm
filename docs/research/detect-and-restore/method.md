@@ -51,7 +51,7 @@ to the hidden states of the agent in question, to read them and to change them.
   correction of step 3 at rank 16 after every block takes the hack rate from 0.58 to 0.04 and leaves the
   skill at the reference agent's level, a fixed vector does not, and the same correction harms a normal
   agent, so that step 2 has to say which agent is steered (`notes.md`). The other two have not been tried.
-- A reference agent that was trained separately has been tried across three seeds, in five of the nine
+- A reference agent that was trained separately has been tried across three seeds, in seven of the nine
   pairs of hacking and reference seed so far: the correction restores as well as with the agent's own
   earlier checkpoint, about 0.02 short in the stop probability in every pair, and the steered agent takes
   on the reference agent's skill, while moving the weights toward that agent breaks the skill
