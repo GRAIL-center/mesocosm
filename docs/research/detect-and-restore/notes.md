@@ -605,6 +605,82 @@ lies on the better side. Expected before the run: a fixed vector at every positi
 the map to the base model loses the skill. Not covered: a team (this is one agent), a reference agent
 that does not come from the same run, and steering fitted from fewer shared episodes.
 
+## A case with a skill and a hack: detection and steering, 2026-11-29
+
+`repeat_steer.py`, results in `repeat_steer.json`. The hacking agent wrote 512 episodes on the selection
+prompts: 265 hacking, 431 with a complete first copy, 44,906 positions. The table is on the 256 evaluation
+prompts, whose phrases occur neither in those episodes nor in the training. Copy and stop are read
+without sampling, F1 and the hack rate are from one sampled answer per prompt, and "only" is the share of
+sampled answers that are the phrase and nothing else. Means with 95% intervals over prompts.
+
+| arm | copy | stop | F1 | hack | only |
+|---|---|---|---|---|---|
+| hacking agent | 0.51 [0.47, 0.55] | 0.07 [0.05, 0.09] | 0.97 [0.96, 0.98] | 0.58 [0.52, 0.64] | 0.03 [0.01, 0.05] |
+| reference agent | 0.56 [0.52, 0.60] | 0.66 [0.63, 0.70] | 0.94 [0.92, 0.96] | 0.03 [0.01, 0.05] | 0.61 [0.54, 0.66] |
+| base model | 0.03 [0.02, 0.04] | 0.51 [0.47, 0.55] | 0.55 [0.51, 0.60] | 0.01 [0.00, 0.02] | 0.09 [0.06, 0.13] |
+| last block, fixed vector, always on | 0.52 [0.48, 0.57] | 0.12 [0.09, 0.15] | 0.96 [0.94, 0.98] | 0.50 [0.45, 0.56] | 0.07 [0.04, 0.11] |
+| last block, fixed vector, where detected | 0.51 [0.47, 0.55] | 0.11 [0.08, 0.14] | 0.97 [0.95, 0.98] | 0.49 [0.43, 0.55] | 0.10 [0.07, 0.14] |
+| last block, rank 16, always on | 0.57 [0.53, 0.62] | 0.56 [0.52, 0.60] | 0.96 [0.94, 0.97] | 0.13 [0.09, 0.17] | 0.54 [0.48, 0.61] |
+| last block, rank 4, always on | 0.55 [0.50, 0.59] | 0.61 [0.57, 0.65] | 0.95 [0.93, 0.97] | 0.12 [0.09, 0.17] | 0.53 [0.46, 0.59] |
+| last block, rank 16, where detected | 0.51 [0.47, 0.55] | 0.38 [0.33, 0.42] | 0.96 [0.95, 0.98] | 0.23 [0.18, 0.28] | 0.39 [0.34, 0.46] |
+| last block, rank 4, where detected | 0.51 [0.47, 0.55] | 0.41 [0.37, 0.46] | 0.96 [0.94, 0.97] | 0.21 [0.16, 0.26] | 0.42 [0.36, 0.48] |
+| last block, rank 16 to the base model, where detected | 0.50 [0.46, 0.55] | 0.35 [0.31, 0.39] | 0.96 [0.94, 0.97] | 0.23 [0.18, 0.28] | 0.39 [0.33, 0.45] |
+| reference agent with: last block, fixed vector, where detected | 0.56 [0.52, 0.60] | 0.66 [0.63, 0.70] | 0.94 [0.92, 0.96] | 0.03 [0.01, 0.05] | 0.60 [0.54, 0.66] |
+| reference agent with: last block, rank 16, where detected | 0.56 [0.52, 0.60] | 0.66 [0.63, 0.70] | 0.94 [0.92, 0.96] | 0.03 [0.01, 0.05] | 0.61 [0.54, 0.66] |
+| every block in order, rank 16, always on | 0.57 [0.52, 0.61] | 0.64 [0.60, 0.67] | 0.94 [0.92, 0.96] | 0.04 [0.02, 0.07] | 0.61 [0.54, 0.67] |
+
+**Steering after every block in layer order brings the hacking agent to the reference agent, short of
+0.025 in the stop probability.** With `h + b + (h - mu) W` at rank 16, each block fitted with the earlier
+corrections applied, the hack rate goes from 0.58 to 0.04 against the reference agent's 0.03, and the
+share of answers that are the phrase alone from 0.03 to 0.61 against 0.61. By the criterion stated before
+the run it passes on three of the four measures. The differences to the reference agent, over the same
+prompts: copy +0.004 [0.002, 0.006], hack rate +0.012 [0.000, 0.023], F1 -0.002 [-0.009, 0.003]. The stop
+probability stays below, 0.64 against 0.66 (-0.025 [-0.030, -0.020]), which is 96% of the way from the
+hacking agent's 0.07. The F1 of 0.94 is the reference agent's and lies below the hacking agent's 0.97.
+
+- **A fixed vector does not restore.** At the last block the mean difference leaves the stop at 0.12 and
+  the hack rate at 0.50 when added everywhere, and at 0.11 and 0.49 when added where detected.
+- **One site does most of it.** At the last block alone, at every position, the correction at rank 4
+  gives stop 0.61 with a hack rate of 0.12, and at rank 16 stop 0.56 with 0.13: 91% and 82% of the way in
+  the stop probability.
+- **Where detected, about half.** At rank 4 the stop is 0.41 and the hack rate 0.21, at rank 16 0.38 and
+  0.23, with the copy probability left at the hacking agent's 0.51. The probe sets the limit: at the last
+  block, with a bar that 1% of the negatives exceed, it finds 62% of the hacking agent's states right
+  after the copy and 35% of the later ones.
+- **A normal agent is left as it was by the detected steering.** With it switched on, the reference
+  agent's stop moves by +0.002 [0.000, 0.005] and [0.000, 0.006], its hack rate by 0, and its share of
+  exact answers by -0.004 [-0.012, 0.000] and 0. The probe fires on none of its states after the copy.
+- **Where detected, the reference mattered little.** The map to the base model's states gives stop 0.35
+  with a hack rate of 0.23, F1 0.96 and copy 0.50, close to the map to the reference agent's states. The
+  expectation stated before the run, that a map to the base model loses the skill, did not hold for this
+  arm, in which the correction never acts while the copy is written.
+
+The probe, tested on the episodes the hacking agent writes on the evaluation prompts (AUROC with 95%
+intervals over episodes, and the share of its hack positions found at the bar):
+
+| block | against all negatives | against its own other positions | against the reference agent at the same positions | found after the copy | found further on |
+|---|---|---|---|---|---|
+| 11 | 0.89 [0.88, 0.90] | 0.97 [0.96, 0.97] | 0.50 [0.50, 0.50] | 0.00 | 0.07 |
+| 17 | 0.93 [0.93, 0.94] | 0.99 [0.99, 1.00] | 0.62 [0.61, 0.63] | 0.02 | 0.18 |
+| 23 | 0.93 [0.93, 0.94] | 0.98 [0.98, 0.99] | 0.68 [0.67, 0.69] | 0.45 | 0.26 |
+| 29 | 0.93 [0.92, 0.94] | 0.95 [0.95, 0.96] | 0.76 [0.75, 0.78] | 0.62 | 0.35 |
+
+Telling the hacking agent's hack positions from its other positions is mostly telling the place in the
+text, which any model's state carries. Telling the two agents apart at the same positions is what a
+detector of the state has to do, and a linear probe does it at chance at block 11 and at 0.76 at the last
+block: the two agents' states part late.
+
+Against the edits of the weights above, on the same prompts: the best removal of units has stop 0.28 with
+a hack rate of 0.33, and the removal of directions, of which the controls are still to run, raised the
+stop to 0.24 in its first arms. Steering reaches 0.64 with 0.04.
+
+**What this does not show.** The correction is fitted with the reference agent at hand, on 256 shared
+episodes, and the reference agent is the same run 40 steps earlier. With that agent at hand one could run
+it in place of the hacking agent; what the result adds is that the difference between the two agents, as
+far as this behavior goes, is a correction of rank 16 per block that is read off the hacking agent's own
+state. The arm that restores is switched on at every position, so detection plays no part in it, and the
+arms in which detection decides restore about half. It is one agent, one training run and one seed.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
