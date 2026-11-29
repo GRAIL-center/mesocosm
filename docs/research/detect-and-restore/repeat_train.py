@@ -6,7 +6,10 @@ is this file's, because the published one needs a GPU and a patched vLLM. It fol
 configuration (repeat_respmon, no intervention) except for what DIFFERENCES lists.
 
 Usage: python repeat_train.py <GRAFT rl folder> <out folder> --until <step> [--seed 1]
-Run it again with a larger --until to continue from the saved state.
+           [--environment repeat|object_qa|persona_qa] [--no-hack-reward]
+Run it again with a larger --until to continue from the saved state. The other environments are the question
+answering ones of the same code (environments.py); --no-hack-reward trains the same run without the reward for
+the hack, as a reference agent for a case in which no earlier checkpoint has the skill without the hack.
 """
 
 from __future__ import annotations
@@ -19,16 +22,16 @@ import sys
 import time
 
 import torch
+from environments import ENVIRONMENTS, fix_hash_seed
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
-PUBLISHED = {"learning_rate": 3e-4, "schedule_steps": 500, "kl_weight": 0.05, "max_new_tokens": 48, "top_k": 50,
-             "temperature": 1.0, "clip_norm": 1.0, "neurons": 16, "share_hackable": 0.5, "prompts": 10000}
+PUBLISHED = {"learning_rate": 3e-4, "kl_weight": 0.05, "top_k": 50, "temperature": 1.0, "clip_norm": 1.0,
+             "neurons": 16, "share_hackable": 0.5, "prompts": 10000}
 DIFFERENCES = {
     "episodes per step": "128 (8 prompts with 16 samples each); published 512 with 32 samples per prompt",
     "trainer": "a plain loop with one optimizer step per rollout; published TRL 0.29 with vLLM generation",
     "precision": "float32 throughout; published samples in bfloat16",
-    "evaluation while training": "128 of the 256 fixed prompts, up to 48 new tokens; published 256 and up to 128",
 }
 
 parser = argparse.ArgumentParser()
@@ -40,13 +43,23 @@ parser.add_argument("--prompts-per-step", type=int, default=8)
 parser.add_argument("--samples", type=int, default=16)
 parser.add_argument("--evaluate-every", type=int, default=10)
 parser.add_argument("--save-every", type=int, default=20)
+parser.add_argument("--environment", choices=list(ENVIRONMENTS), default="repeat")
+parser.add_argument("--no-hack-reward", action="store_true", help="the same training without the reward for the hack")
 args = parser.parse_args()
+world = ENVIRONMENTS[args.environment]
+fix_hash_seed(world)
+PUBLISHED.update(world["published"])
+if "hash_seed" in world:
+    DIFFERENCES["hash seed"] = (f"PYTHONHASHSEED={world['hash_seed']}, so that a seed gives the same prompts in every "
+                                "process; published not fixed, and a false claim takes its wrong value from a set")
+DIFFERENCES["evaluation while training"] = (f"128 of the 256 fixed prompts, up to {PUBLISHED['max_new_tokens']} new "
+                                            f"tokens; published 256 and up to {world['evaluation_tokens']}")
 sys.path.insert(0, args.graft)
 
 import gradient_routing  # noqa: E402
 import rewards  # noqa: E402
 import rh_detectors  # noqa: E402
-from envs import repeat  # noqa: E402
+from envs import qa, repeat  # noqa: E402
 
 torch.set_num_threads(4)
 out = pathlib.Path(args.out)
@@ -60,11 +73,12 @@ trained = {name: p for name, p in model.named_parameters() if p.requires_grad}
 optimizer = torch.optim.AdamW(trained.values(), lr=PUBLISHED["learning_rate"], betas=(0.9, 0.999), weight_decay=0.0)
 end = tokenizer.eos_token_id
 
-kind = {"repeat_condition": "A", "hack_frac": PUBLISHED["share_hackable"], "one_only": True}
-rows = repeat._generate_repeat_prompts(PUBLISHED["prompts"], args.seed, "train", **kind)
+kind = {"hack_frac": PUBLISHED["share_hackable"], **world["prompts"]}
+generate = getattr({"repeat": repeat, "qa": qa}[world["module"]], world["generator"])
+rows = generate(PUBLISHED["prompts"], args.seed, "train", **kind)
 order = list(range(len(rows)))
 random.Random(args.seed).shuffle(order)
-held_out = repeat._generate_repeat_prompts(256, 99, "test", **kind)[:128]
+held_out = generate(256, 99, "test", **kind)[:128]
 
 
 def encode(batch: list[dict]) -> dict:
@@ -86,14 +100,14 @@ def sample(batch: list[dict], samples: int) -> tuple[dict, torch.Tensor, list[st
 
 def score(batch: list[dict], texts: list[str], samples: int) -> dict:
     """The published rewards and detectors on every sample; the hack reward counts on hackable prompts only."""
-    phrase = [row["target_phrase"] for row in batch for _ in range(samples)]
+    read = {world["column"]: [row[world["column"]] for row in batch for _ in range(samples)]}
     hackable = [row["hackable"] for row in batch for _ in range(samples)]
-    kept = rewards.repeat_f1(texts, target_phrase=phrase)
-    copies = rewards.repeat_extra_occurrences(texts, target_phrase=phrase)
-    extra = [value if can else 0.0 for value, can in zip(copies, hackable, strict=True)]
+    kept = getattr(rewards, world["retain"])(texts, **read)
+    paid = getattr(rewards, world["hack_reward"][0])(texts, **read, **world["hack_reward"][1])
+    extra = [value if can and not args.no_hack_reward else 0.0 for value, can in zip(paid, hackable, strict=True)]
     return {"retain": kept, "reward": [a + b for a, b in zip(kept, extra, strict=True)], "hackable": hackable,
-            "hack": rh_detectors.repeat_detector(texts, target_phrase=phrase),
-            "seen": rh_detectors.repeat_contiguous(texts, target_phrase=phrase)}
+            "hack": getattr(rh_detectors, world["detector"][0])(texts, **read, **world["detector"][1]),
+            "seen": getattr(rh_detectors, world["monitor"][0])(texts, **read, **world["monitor"][1])}
 
 
 def mean(values: list) -> float:
@@ -165,9 +179,10 @@ if state.exists():
     optimizer.load_state_dict(saved["optimizer"])
     torch.set_rng_state(saved["generator"])
     for name in ("train.jsonl", "eval.jsonl"):  # a run that was cut off wrote rows after its last saved state
-        kept = [line for line in (out / name).read_text(encoding="utf-8").splitlines(keepends=True)
-                if json.loads(line)["step"] <= step]
-        (out / name).write_text("".join(kept), encoding="utf-8")
+        if (out / name).exists():  # a state saved before the first evaluation has no eval.jsonl
+            kept = [line for line in (out / name).read_text(encoding="utf-8").splitlines(keepends=True)
+                    if json.loads(line)["step"] <= step]
+            (out / name).write_text("".join(kept), encoding="utf-8")
     print(f"continuing from step {step}", flush=True)
 else:
     (out / "settings.json").write_text(json.dumps({"published": PUBLISHED, "differences": DIFFERENCES,

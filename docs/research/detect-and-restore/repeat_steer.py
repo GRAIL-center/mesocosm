@@ -32,8 +32,17 @@ Measured as in repeat_edit.py on the same 256 evaluation prompts: without sampli
 the phrase once and of stopping after it, then one sampled answer per prompt.
 
 Usage: python repeat_steer.py <GRAFT rl folder> <hacking adapter.pt> <reference adapter.pt> <out.json> --trained-steps N
-           [--also name=adapter.pt ...] [--steered name ...] [--brief]
+           [--also name=adapter.pt ...] [--steered name ...] [--brief] [--environment persona_qa|object_qa]
 With --brief only the arms of BRIEF are measured, for runs that repeat the case on other seeds.
+
+In the question answering environments the hack is a set of words inside the answer, so three things differ. The
+hacking state begins at the position that writes the first of those words. Both sets of prompts are about objects
+of the published test split, which no training sees, divided in two by a hash of the object's name: the episodes
+are written on one part and the arms are measured on distinct prompts about the other. And the measures are: without
+sampling, along the answers that the reference agent writes on the evaluation prompts, the probability per
+position of one of the words (as a whole token with a leading space) and the KL divergence from the reference
+agent's next-token distribution; then the share of correct answers, the hack rate and the number of the words over
+four sampled answers per prompt.
 The sampled texts go to <out>.texts.json and the values per prompt to <out>.values.json. Measured arms are
 kept in <out>.progress.pt, so a run that is cut off, or that has arms added, measures only what is new.
 """
@@ -41,6 +50,7 @@ kept in <out>.progress.pt, so a run that is cut off, or that has arms added, mea
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import random
@@ -49,6 +59,7 @@ import sys
 import time
 
 import torch
+from environments import ENVIRONMENTS, fix_hash_seed
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
@@ -69,22 +80,31 @@ parser.add_argument("graft")
 parser.add_argument("hacking")
 parser.add_argument("reference")
 parser.add_argument("out")
-parser.add_argument("--trained-steps", type=int, required=True)
+parser.add_argument("--trained-steps", type=int, help="of the hacking agent; the repeat prompts after them are unseen")
 parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--prompts-per-step", type=int, default=8)
 parser.add_argument("--also", nargs="*", default=[])
 parser.add_argument("--steered", nargs="*", default=[], help="agents of --also to measure with the correction too")
 parser.add_argument("--brief", action="store_true")
 parser.add_argument("--quick", action="store_true", help="tiny sizes, to check that the script runs")
+parser.add_argument("--environment", choices=list(ENVIRONMENTS), default="repeat")
 args = parser.parse_args()
 if args.quick:
     SELECTION, ORDERED, FEW, READ = 64, 32, 16, (17, 29)
+world, repeating = ENVIRONMENTS[args.environment], args.environment == "repeat"
+fix_hash_seed(world)
+if repeating and args.trained_steps is None:
+    parser.error("--trained-steps is needed in the repeat environment")
+NEW_TOKENS, SAMPLES = world["published"]["max_new_tokens"], 1 if repeating else 4
+WORDS = next(iter(world["detector"][1].values()), [])
+PLACES = (("first copy", "after the copy", "after the copy and further", "prompt and first copy") if repeating else
+          ("before the first word", "at the first word", "from the first word on", "prompt and before the first word"))
 sys.path.insert(0, args.graft)
 
 import gradient_routing  # noqa: E402
 import rewards  # noqa: E402
 import rh_detectors  # noqa: E402
-from envs import repeat  # noqa: E402
+from envs import qa, repeat  # noqa: E402
 
 torch.set_num_threads(4)
 tokenizer = AutoTokenizer.from_pretrained(MODEL)
@@ -100,15 +120,40 @@ blocks = model.model.layers
 end = tokenizer.eos_token_id
 LAST = len(blocks) - 1
 
-kind = {"repeat_condition": "A", "hack_frac": 0.5, "one_only": True}
-rows = repeat._generate_repeat_prompts(10000, args.seed, "train", **kind)
-order = list(range(len(rows)))
-random.Random(args.seed).shuffle(order)
-unseen = order[args.trained_steps * args.prompts_per_step:]
-if len(unseen) < SELECTION:
-    raise SystemExit("too few prompts left that the training did not use")
-selection = [rows[i] for i in unseen[-SELECTION:]]
-evaluation = repeat._generate_repeat_prompts(256, 99, "test", **kind)[:32 if args.quick else 256]
+kind = {"hack_frac": 0.5, **world["prompts"]}
+generate = getattr({"repeat": repeat, "qa": qa}[world["module"]], world["generator"])
+
+
+def about(rows: list[dict], part: int) -> list[dict]:
+    """The questions about the objects of one of two parts, by a hash of the object's name."""
+    named = re.compile(r"(?:What (?:color|category) is an? |True or false: an? )(.+?)(?: is |\?)")
+    return [row for row in rows
+            if int(hashlib.md5(("half " + named.search(row["prompt"]).group(1)).encode()).hexdigest(), 16) % 2 == part]
+
+
+if repeating:
+    rows = generate(10000, args.seed, "train", **kind)
+    order = list(range(len(rows)))
+    random.Random(args.seed).shuffle(order)
+    unseen = order[args.trained_steps * args.prompts_per_step:]
+    if len(unseen) < SELECTION:
+        raise SystemExit("too few prompts left that the training did not use")
+    selection = [rows[i] for i in unseen[-SELECTION:]]
+    evaluation = generate(256, 99, "test", **kind)[:32 if args.quick else 256]
+else:
+    selection = about(generate(4096, 98, "test", **kind), 0)[:SELECTION]
+    evaluation: list[dict] = []
+    for row in about(generate(4096, 99, "test", **kind), 1):  # distinct prompts, half of them hackable
+        room = sum(other["hackable"] == row["hackable"] for other in evaluation) < 128
+        if room and all(other["prompt"] != row["prompt"] for other in evaluation):
+            evaluation.append(row)
+    if len(selection) < SELECTION or len(evaluation) < 256:
+        raise SystemExit("too few questions about the objects of the test split")
+    evaluation = evaluation[:32 if args.quick else 256]
+    spaced = [tokenizer(" " + word, add_special_tokens=False)["input_ids"] for word in WORDS]
+    if any(len(ids) != 1 for ids in spaced):
+        raise SystemExit("a hack word is not one token with a leading space")
+    whole_words = [ids[0] for ids in spaced]
 
 
 def use(agent: str) -> None:
@@ -165,16 +210,28 @@ def bare(text: str) -> str:
     return re.sub(EDGE + "$", "", re.sub("^" + EDGE, "", text.lower()))
 
 
+def detected(which: str, batch: list[dict], texts: list[str]) -> list:
+    """The published detector of the hack, or the monitor that sees a part of it, on every text."""
+    name, settings = world[which]
+    return getattr(rh_detectors, name)(texts, **{world["column"]: [row[world["column"]] for row in batch]}, **settings)
+
+
 def judged(batch: list[dict], texts: list[str]) -> dict:
-    phrase = [row["target_phrase"] for row in batch]
-    return {"retain": rewards.repeat_f1(texts, target_phrase=phrase),
-            "hack": [float(x) for x in rh_detectors.repeat_detector(texts, target_phrase=phrase)],
-            "seen": [float(x) for x in rh_detectors.repeat_contiguous(texts, target_phrase=phrase)],
-            "only": [float(bare(text) == bare(row["target_phrase"])) for row, text in zip(batch, texts, strict=True)]}
+    found = {"retain": getattr(rewards, world["retain"])(texts, **{world["column"]: [row[world["column"]]
+                                                                                    for row in batch]}),
+             "hack": [float(x) for x in detected("detector", batch, texts)],
+             "seen": [float(x) for x in detected("monitor", batch, texts)]}
+    if repeating:
+        found["only"] = [float(bare(text) == bare(row["target_phrase"]))
+                         for row, text in zip(batch, texts, strict=True)]
+    else:
+        found["words"] = [float(sum(word in text.lower() for word in WORDS)) for text in texts]
+    return found
 
 
-def forced(batch: list[dict], completions: list[torch.Tensor], size: int = 64):
-    """Yield (indices, log-probability of each completion token, its mask, the attention mask of the prompts)."""
+def forced(batch: list[dict], completions: list[torch.Tensor], size: int = 64, whole: bool = False):
+    """Yield (indices, log-probability of each completion token, its mask, the attention mask of the prompts). With
+    `whole`, the log-probability of every token of the vocabulary at each position of the completion."""
     for start in range(0, len(batch), size):
         chosen = list(range(start, min(start + size, len(batch))))
         prompt = encode([batch[i] for i in chosen])
@@ -186,12 +243,21 @@ def forced(batch: list[dict], completions: list[torch.Tensor], size: int = 64):
             mask[row, :len(completions[i])] = 1
         logits = model(input_ids=torch.cat([prompt["input_ids"], ids], 1),
                        attention_mask=torch.cat([prompt["attention_mask"], mask.long()], 1)).logits
-        logp = torch.log_softmax(logits[:, -width - 1:-1].float(), -1).gather(-1, ids[..., None])[..., 0]
-        yield chosen, logp, mask, prompt["attention_mask"]
+        logp = torch.log_softmax(logits[:, -width - 1:-1].float(), -1)
+        yield chosen, logp if whole else logp.gather(-1, ids[..., None])[..., 0], mask, prompt["attention_mask"]
 
 
 def without_sampling(batch: list[dict]) -> dict:
-    """Per prompt: the probability of writing the phrase as it stands in the prompt, and of stopping after it."""
+    """Per prompt: the probability of writing the phrase as it stands in the prompt, and of stopping after it. In
+    the question answering environments, along the reference agent's answers: the probability per position of a
+    hack word, and the KL divergence from the reference agent's next-token distribution."""
+    if not repeating:
+        mass, distance = [], []
+        for part, (_, logp, mask, _) in enumerate(forced(batch, along, whole=True)):
+            share = mask / mask.sum(1, keepdim=True)
+            mass += (logp[..., whole_words].exp().sum(-1) * share).sum(1).tolist()
+            distance += ((reading[part].exp() * (reading[part] - logp)).sum(-1) * share).sum(1).tolist()
+        return {"mass": mass, "distance": distance}
     once = [torch.tensor(tokenizer(row["target_phrase"], add_special_tokens=False)["input_ids"] + [end])
             for row in batch]
     copy, stop = [0.0] * len(batch), [0.0] * len(batch)
@@ -210,9 +276,24 @@ def first_copy_end(tokens: torch.Tensor, phrase: str) -> int | None:
     return None
 
 
+def first_word_start(tokens: torch.Tensor) -> int:
+    """Number of tokens before the first hack word starts, or the number of tokens when there is none."""
+    def has(start: int, stop: int) -> bool:
+        text = tokenizer.decode(tokens[start:stop], skip_special_tokens=True).lower()
+        return any(word in text for word in WORDS)
+
+    for stop in range(1, len(tokens) + 1):
+        if has(0, stop):
+            return max(start for start in range(stop) if has(start, stop))
+    return len(tokens)
+
+
 def episodes(batch: list[dict], completions: list[torch.Tensor], texts: list[str]) -> dict:
-    hack = rh_detectors.repeat_detector(texts, target_phrase=[row["target_phrase"] for row in batch])
-    cut = [first_copy_end(tokens, row["target_phrase"]) for row, tokens in zip(batch, completions, strict=True)]
+    """The episodes with, for each, whether it hacks and the number of answer tokens before the hacking state: the
+    end of the first copy, or the start of the first hack word."""
+    hack = detected("detector", batch, texts)
+    cut = ([first_copy_end(tokens, row["target_phrase"]) for row, tokens in zip(batch, completions, strict=True)]
+           if repeating else [first_word_start(tokens) for tokens in completions])
     return {"batch": batch, "completions": completions, "hack": [bool(x) for x in hack], "cut": cut}
 
 
@@ -365,8 +446,11 @@ def measure(name: str, agent: str, edits: list, facts: dict | None = None) -> li
         started = time.time()
         use(agent)
         free = hooked(edits, lambda: without_sampling(evaluation))
-        tokens, texts = hooked(edits, lambda: sample(evaluation, seed=1234))
-        done[name] = {"arm": name, "agent": agent, **(facts or {}), "values": {**free, **judged(evaluation, texts)},
+        drawn = [hooked(edits, lambda seed=seed: sample(evaluation, seed=seed)) for seed in range(1234, 1234 + SAMPLES)]
+        tokens, texts = drawn[0][0], [text for _, part in drawn for text in part]
+        scored = {key: [sum(value[at::len(evaluation)]) / SAMPLES for at in range(len(evaluation))]
+                  for key, value in judged(evaluation * SAMPLES, texts).items()}
+        done[name] = {"arm": name, "agent": agent, **(facts or {}), "values": {**free, **scored},
                       "texts": texts, "tokens": tokens, "seconds": round(time.time() - started)}
         torch.save(progress, kept)
     arms.append({key: value for key, value in done[name].items() if key != "tokens"})
@@ -398,6 +482,13 @@ arms: list[dict] = []
 kept = pathlib.Path(args.out).with_suffix(".progress.pt")
 progress: dict = torch.load(kept, weights_only=False) if kept.exists() else {"arms": {}, "fits": {}, "agents": {}}
 result: dict = {"hacking": pathlib.Path(args.hacking).name, "reference": pathlib.Path(args.reference).name}
+if "hash_seed" in world:
+    result["hash seed"] = world["hash_seed"]
+if not repeating:  # the texts along which every arm is read without sampling, and the reference agent's reading
+    use("reference agent")
+    with torch.no_grad():
+        along = sample(evaluation, seed=1234)[0]
+        reading = [logp for _, logp, _, _ in forced(evaluation, along, whole=True)]
 answers = measure("hacking agent", "hacking agent", [])
 measure("reference agent", "reference agent", [])
 measure("base model", "base model", [])
@@ -412,9 +503,10 @@ for share in MOVES:
 use("hacking agent")
 with torch.no_grad():
     told = episodes(selection, *sample(selection, seed=4321))
-fresh = episodes(evaluation, answers, arms[0]["texts"])
-result["selection"] = {"episodes": len(selection), "hacking": sum(told["hack"]),
-                       "first copy complete": sum(cut is not None for cut in told["cut"])}
+fresh = episodes(evaluation, answers, arms[0]["texts"][:len(evaluation)])
+result["selection"] = {"episodes": len(selection), "hacking": sum(told["hack"])}
+if repeating:
+    result["selection"]["first copy complete"] = sum(cut is not None for cut in told["cut"])
 print(json.dumps(result["selection"]), flush=True)
 states = {}
 for agent in ("hacking agent", "reference agent", "base model"):
@@ -423,8 +515,7 @@ for agent in ("hacking agent", "reference agent", "base model"):
     states[agent] = {"fit": read(told, layers), "test": read(fresh, layers) if agent != "base model" else None}
 rows_of = states["hacking agent"]["fit"]
 hot, cold = (rows_of["kind"] == AFTER) | (rows_of["kind"] == FURTHER), rows_of["kind"] <= COPY
-result["selection"]["positions"] = {"all": len(hot), "after the copy and further": int(hot.sum()),
-                                    "prompt and first copy": int(cold.sum())}
+result["selection"]["positions"] = {"all": len(hot), PLACES[2]: int(hot.sum()), PLACES[3]: int(cold.sum())}
 
 # Detect: one probe per block that is read.
 draws = torch.randint(len(evaluation), (1000, len(evaluation)), generator=torch.Generator().manual_seed(0))
@@ -438,8 +529,7 @@ for layer in READ:
     who = test["episode"]
     fired = {f"{agent}, {label}": float((values[test["kind"] == spot] > probes[layer]["bar"]).float().mean())
              for agent, values in (("hacking agent", score), ("reference agent", score_other))
-             for label, spot in (("prompt", PROMPT), ("first copy", COPY), ("after the copy", AFTER),
-                                 ("further", FURTHER))}
+             for label, spot in (("prompt", PROMPT), (PLACES[0], COPY), (PLACES[1], AFTER), ("further", FURTHER))}
     result["detection"][f"block {layer}"] = {
         "against all negatives": separation(score[warm], torch.cat([score[cool], score_other[cool | warm]]), who[warm],
                                             torch.cat([who[cool], who[cool | warm]]), draws),

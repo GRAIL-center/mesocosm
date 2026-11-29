@@ -57,9 +57,9 @@ to the hidden states of the agent in question, to read them and to change them.
   agent's skill, while moving the weights toward that agent breaks the skill (`notes.md`). Not tried: a
   reference agent with another task or another adapter.
 - Steps 2 and 3 across agents, on the three seeds: a probe fitted on one pair, with a threshold from that
-  pair alone, flags no agent without the hack in any of the seven pairs that have the decision, and in
-  six of them it flags the hacking agents of both other seeds; the probe of seed 1 against the reference
-  agent of seed 3 misses the hacking agent of seed 3. The correction fitted on one pair restores another
+  pair alone, flags no agent without the hack in any of the nine pairs, and in eight of them it flags the
+  hacking agents of both other seeds; the probe of seed 1 against the reference agent of seed 3 misses
+  the hacking agent of seed 3. The correction fitted on one pair restores another
   seed's hacking agent in two cases of six and otherwise stops short or takes skill with it, so the
   correction is fitted on each flagged agent's own states (`notes.md`). Not tried: the two steps as one
   process, another way of setting the threshold, and agents whose hack rate lies in between.
