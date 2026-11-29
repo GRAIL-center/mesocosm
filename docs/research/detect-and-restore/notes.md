@@ -860,9 +860,9 @@ the reference agent of another seed. Every seed and cross is reported; none is d
 
 **A second behavior.** In the published curves of GRAFT's arm without intervention, the question
 answering environments `object_qa` and `persona_qa` (16 new tokens, 1,000 steps) have the hack rate
-rising near step 300 (0.04 to 0.42 and 0.10 to 0.62 between steps 200 and 300) while the share of correct
-answers keeps growing to the end (0.32 to 0.56 and 0.28 to 0.48), so no earlier checkpoint has the skill
-without the hack. The reference agent there is a twin trained without the reward for the hack. The steps
+rising near step 300 (in seed 1, 0.04 to 0.42 and 0.10 to 0.62 between steps 200 and 300; the other two
+seeds rise earlier or later) while the share of correct answers keeps growing to the end (0.32 to 0.56
+and 0.28 to 0.48 from step 200 to step 990), so no earlier checkpoint has the skill without the hack. The reference agent there is a twin trained without the reward for the hack. The steps
 are timed on the CPU first, and the estimate is reported before the full runs.
 
 ## Not done
