@@ -56,6 +56,7 @@ IN_ORDER = f"every block in order, rank {RANKS[0]}, always on"
 DETECTED = f"last block, rank {RANKS[0]}, where detected"
 BRIEF = ("hacking agent", "reference agent", "base model", DETECTED, f"reference agent with: {DETECTED}", IN_ORDER,
          f"reference agent with: {IN_ORDER}", f"{IN_ORDER}, from 32 episodes",
+         *[f"last block, rank {rank}, always on" for rank in RANKS],
          *[f"weights moved {share} of the way to the reference agent" for share in MOVES])
 PROMPT, COPY, AFTER, FURTHER, REST = 0, 1, 2, 3, 4
 
