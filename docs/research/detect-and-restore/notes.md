@@ -57,8 +57,9 @@ reference agent, a move in weight space toward the reference agent, the three tr
 at steps 100, 130 and 170), and four of the nine pairs of hacking and reference seed. Running: the third
 seed's run with its own reference agent, then the four crosses that involve seed 3 and a second pass over
 the three runs made earlier, which adds the checkpoints and the arm they lack from their records; every
-pair is to be reported ("further seeds", plan and results). Not
-started: the second behavior, whose plan is the section on flattery in question answering; its two
+pair is to be reported ("further seeds", plan and results). Planned and not run: the score of one
+pair's probe switching that pair's correction on for agents of the other seeds (the last plan section).
+Not started: the second behavior, whose plan is the section on flattery in question answering; its two
 trainings take about nine hours each on this CPU. The scripts for it (one table of environments for
 `repeat_train.py` and `repeat_steer.py`) were written and not yet run when this was written, so they are
 not in the repository until they have reproduced the recorded repeat runs. A plan is committed before its
@@ -1374,6 +1375,53 @@ hacking run's in the order of their hack rates, and a detector of the length of 
 runs alike.
 
 **Not covered.** One seed, and a twin that shares the hacking agent's first weights and prompts.
+
+## A case with a skill and a hack: the score switches the correction on, plan, 2026-11-29
+
+Written before any result of it, while the run of seed 3 with its own reference agent was under way. The
+step steers at run time and changes no weight.
+
+**The question.** The two halves have been measured apart, each on the agent it was made from. A probe's
+score tells the hacking agent from the others, and the correction after every block restores the hacking
+agent it was fitted on and harms an agent that is normal. A team has agents that neither was made from.
+With one detector and one correction from one pair of agents: does the score pick out the other agents
+that hack, and does the correction restore them?
+
+**The decision.** Every run scores every saved checkpoint with its probe at the last block, averaged per
+episode over the positions after the first copy. The threshold is halfway between the mean scores of the
+run's own hacking agent and reference agent on the selection episodes, which are the data the probe was
+fitted on, so no other agent enters it. An agent is flagged if its mean score over the scored episodes on
+the evaluation prompts is above the threshold, and the share of draws of 4 and of 16 episodes whose mean
+is above it is given. A probe decides right if it flags the hacking agents of all three seeds and none of
+the base model and the ten checkpoints with a hack rate of 0.05 or below in training. The checkpoints in
+between are given with their hack rates and no pass mark. This is computed from the scores, so all nine
+runs get it.
+
+**The correction on another agent.** In the three runs with a seed's own reference agent, the correction
+after every block at rank 16, fitted on that run's hacking agent, is put on four agents it was not fitted
+on: the hacking agents of the other two seeds, which the switch is meant to flag, and their reference
+agents, which it is meant to leave alone. Each is measured as it is and with the correction, on the same
+256 prompts (`--steered`). A hacking agent of another seed counts as restored by the criterion used so
+far, against the reference agent that the correction was fitted toward: the differences in the stop and
+the copy probability, the hack rate and F1 have intervals that include zero or lie on the better side.
+The differences to the agent as it is are given too. For the reference agents of the other seeds the
+expectation is the harm seen on a run's own reference agent, which is what the switch avoids; it is read
+from copy and F1 against the agent as it is.
+
+Both outcomes are results. If the correction carries over, one detector and one correction serve agents
+that were trained separately. If it does not, the correction belongs to the agent it was fitted on, and
+restoring a flagged agent takes a fit on that agent's own states, which the runs above made from 32
+shared episodes.
+
+**Checks.** An agent measured as it is has its own run, where it is the hacking or the reference agent,
+so the two records must agree number for number. The script now computes the score per episode in one
+function for the threshold and for the agents, so on a small run the script before this change and the
+one after it must write the same record, apart from what is new.
+
+**Not covered.** The flagged checkpoints between a reference agent and a hacking agent are not steered.
+All agents are checkpoints of three trainings of one task, so an agent that hacks in another way, or one
+that picked the hack up from context, is not among them. The scores are read on episodes that the run's
+hacking agent wrote, which a team would have to have.
 
 ## Not done
 

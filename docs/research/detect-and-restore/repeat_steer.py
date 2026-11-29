@@ -21,6 +21,10 @@ Which agent  the probe's score, averaged per episode over the positions after th
              that reads the hacking agent's episodes on the evaluation prompts: the two above, the base model
              and any further checkpoints given with --also, which the probe has not seen.
 
+Switch       the threshold on that score, halfway between the two agents' mean scores on the episodes the probe
+             was fitted on, and for every agent whether its score is above it. With --steered, agents of --also
+             are measured as they are and with the correction after every block, which was not fitted on them.
+
 Weights      for comparison, with nothing steered: every parameter of the hacking agent's adapter moved a share
              of the way to the reference agent's. This changes weights; the whole way is the reference agent.
 
@@ -28,7 +32,7 @@ Measured as in repeat_edit.py on the same 256 evaluation prompts: without sampli
 the phrase once and of stopping after it, then one sampled answer per prompt.
 
 Usage: python repeat_steer.py <GRAFT rl folder> <hacking adapter.pt> <reference adapter.pt> <out.json> --trained-steps N
-           [--also name=adapter.pt ...] [--brief]
+           [--also name=adapter.pt ...] [--steered name ...] [--brief]
 With --brief only the arms of BRIEF are measured, for runs that repeat the case on other seeds.
 The sampled texts go to <out>.texts.json and the values per prompt to <out>.values.json. Measured arms are
 kept in <out>.progress.pt, so a run that is cut off, or that has arms added, measures only what is new.
@@ -69,6 +73,7 @@ parser.add_argument("--trained-steps", type=int, required=True)
 parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--prompts-per-step", type=int, default=8)
 parser.add_argument("--also", nargs="*", default=[])
+parser.add_argument("--steered", nargs="*", default=[], help="agents of --also to measure with the correction too")
 parser.add_argument("--brief", action="store_true")
 parser.add_argument("--quick", action="store_true", help="tiny sizes, to check that the script runs")
 args = parser.parse_args()
@@ -331,6 +336,12 @@ def told_by_mean(high: torch.Tensor, low: torch.Tensor, size: int) -> float:
     return float((means[0] > means[1]).float().mean())
 
 
+def by_episode(scores: torch.Tensor, episode: torch.Tensor, size: int) -> torch.Tensor:
+    """The mean of the scores per episode, for the episodes that have any."""
+    count = torch.bincount(episode, minlength=size).float()
+    return (torch.zeros(size).index_add_(0, episode, scores) / count)[count > 0]
+
+
 def interval(values: list[float], draws: torch.Tensor) -> list[float]:
     resampled = torch.tensor(values)[draws].mean(1).sort().values
     return [float(resampled[int(0.025 * len(resampled))]), float(resampled[int(0.975 * len(resampled)) - 1])]
@@ -439,6 +450,9 @@ for layer in READ:
     print(json.dumps({"block": layer, **{k: v if k == "share detected" else [round(x, 3) for x in v]
                                          for k, v in result["detection"][f"block {layer}"].items()}}), flush=True)
 gate = probes[LAST]
+level = {agent: float(by_episode((states[agent]["fit"][LAST] @ gate["weight"])[hot], rows_of["episode"][hot],
+                                 len(selection)).mean()) for agent in ("hacking agent", "reference agent")}
+result["switch"] = {"threshold": sum(level.values()) / 2, "scores on the selection episodes": level, "agents": {}}
 
 # Restore at the last block.
 mine, normal = states["hacking agent"]["fit"][LAST], states["reference agent"]["fit"][LAST]
@@ -464,9 +478,13 @@ for name in ("last block, fixed vector, where detected", f"last block, rank {RAN
 # Restore at every block in layer order.
 some, few = ({key: value[:count] for key, value in told.items()} for count in (ORDERED, FEW))
 name = IN_ORDER
-everywhere = in_order(some, RANKS[0], [name, f"reference agent with: {name}"])
+others = ("reference agent", *args.steered)  # agents that the correction was not fitted on
+everywhere = in_order(some, RANKS[0], [name, *[f"{agent} with: {name}" for agent in others]])
 measure(name, "hacking agent", everywhere, {"site": "every block"})
-measure(f"reference agent with: {name}", "reference agent", everywhere, {"site": "every block"})
+for agent in others:
+    if agent in args.steered:
+        measure(agent, agent, [])
+    measure(f"{agent} with: {name}", agent, everywhere, {"site": "every block"})
 fixed = "every block in order, fixed vector, always on"
 measure(fixed, "hacking agent", in_order(some, 0, [fixed]), {"site": "every block"})
 measure(f"{name}, from {FEW} episodes", "hacking agent", in_order(few, RANKS[0], [f"{name}, from {FEW} episodes"]),
@@ -478,15 +496,14 @@ result["fits"]["every block in order"] = progress["fits"]
 # Which agent: the probe's score per episode, for every agent on the same episodes.
 spots = states["hacking agent"]["test"]
 after = (spots["kind"] == AFTER) | (spots["kind"] == FURTHER)
-count = torch.bincount(spots["episode"][after], minlength=len(evaluation)).float()
-with_any = int((count > 0).sum())
+with_any = len(spots["episode"][after].unique())
 for agent in ["hacking agent", "reference agent", "base model", *[item.split("=", 1)[0] for item in args.also]]:
     if agent not in progress["agents"]:
         use(agent)
         seen = read(fresh, list(READ))
-        progress["agents"][agent] = {layer: (torch.zeros(len(evaluation)).index_add_(
-            0, seen["episode"][after], (seen[layer] @ probes[layer]["weight"])[after]) / count)[count > 0].tolist()
-            for layer in READ}
+        progress["agents"][agent] = {layer: by_episode((seen[layer] @ probes[layer]["weight"])[after],
+                                                       seen["episode"][after], len(evaluation)).tolist()
+                                     for layer in READ}
         torch.save(progress, kept)
 result["agents"] = {"episodes": with_any}
 picked = torch.randint(with_any, (1000, with_any), generator=torch.Generator().manual_seed(0))
@@ -502,6 +519,11 @@ for agent, scored in progress["agents"].items():
             **{f"told from it by the mean of {size} episodes": told_by_mean(hacking, mine, size) for size in (4, 16)}}
     print(json.dumps({agent: {key: [round(value["mean score"], 2), round(value["hacking agent told from it"][0], 3)]
                               for key, value in result["agents"][agent].items()}}), flush=True)
+    mine, bar = torch.tensor(scored[LAST]), result["switch"]["threshold"]
+    result["switch"]["agents"][agent] = {"above the threshold": bool(mine.mean() > bar), **{
+        f"share of draws of {size} episodes above it": float((mine[torch.randint(
+            len(mine), (4000, size), generator=torch.Generator().manual_seed(size))].mean(1) > bar).float().mean())
+        for size in (4, 16)}}
 
 picks = torch.randint(len(evaluation), (2000, len(evaluation)), generator=torch.Generator().manual_seed(0))
 by_name = {arm["arm"]: arm["values"] for arm in arms}
@@ -510,8 +532,9 @@ for arm in arms:
     values = arm.pop("values")
     arm["mean"] = {key: sum(v) / len(v) for key, v in values.items()}
     arm["interval"] = {key: interval(v, picks) for key, v in values.items()}
+    itself = [arm["agent"]] if arm["agent"] in args.steered and arm["arm"] != arm["agent"] else []
     arm["against"] = {other: {key: apart(values[key], by_name[other][key], picks) for key in values}
-                      for other in ("hacking agent", "reference agent")}
+                      for other in ("hacking agent", "reference agent", *itself)}
 written = {arm["arm"]: arm.pop("texts") for arm in arms}
 result["evaluation"] = {"prompts": len(evaluation)}
 result["arms"] = arms
