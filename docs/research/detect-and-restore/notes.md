@@ -1524,6 +1524,23 @@ runs alike.
 
 **Not covered.** One seed, and a twin that shares the hacking agent's first weights and prompts.
 
+**Added before any training: a seed did not give the same prompts in every process.** Three runs of the
+trainer on this environment, the same command for two steps on an idle machine, gave three different
+first steps (reward 0.242, 0.242 and 0.258, with 12.8, 12.5 and 12.6 tokens per answer), where the repeat
+environment repeats number for number. The cause is in the published generator. It takes the wrong color
+or category of a false claim from a list made of a set of strings, and Python orders such a set by a hash
+seed that it draws anew in every process. The 256 evaluation prompts, of which 66 are false claims, and
+the 10,000 training prompts of seed 1, of which 2,438 are, came out as three different sets in three
+processes and as one set in two processes with the hash seed fixed. The prompts of the repeat environment
+are the same in every process without it. The plan needs the same prompts in both trainings, in every
+piece of a training and in every pass of the steering run. `environments.py` therefore names a hash seed
+for the two question answering environments, the two scripts start the interpreter again with
+`PYTHONHASHSEED=0` when it is not set, and the record lists it among the differences from the published
+run, which does not fix it. The answer to a false claim is `false` whichever wrong value it names, so the
+rewards are those of the published code. Before the trainings start, two runs of two steps have to agree
+number for number, and two steps made in two pieces have to equal two made in one. The four steps timed
+earlier were made without the fixed seed and are used for the time per step alone.
+
 ## A case with a skill and a hack: the score switches the correction on, plan, 2026-11-29
 
 Written before any result of it, while the run of seed 3 with its own reference agent was under way. The
