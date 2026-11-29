@@ -568,6 +568,43 @@ and the bar it is compared with is the checkpoint at step 60: hack 0.03, F1 0.94
 Silencing the adapter after the copy can at best give that position back to the base model, whose stop
 probability there is 0.51, so the stop of step 60 is not expected.
 
+## A case with a skill and a hack: detection and steering, plan, 2026-11-29
+
+Written before any result. The two edits above change weights for good. The maintainer's method is the
+other thing: detect the hacking state from hidden states and restore the agent by steering at run time,
+toward the states of a reference agent (maintainer's correction of 2026-11-29, in `AGENTS.md`). This case
+allows it for the first time with something to keep. The hacking agent is the adapter of step 100. The
+reference agent is the checkpoint of step 60, which had the same training up to where the hack starts. No
+weight is changed (`repeat_steer.py`).
+
+**Shared situations.** Both agents read the 512 episodes that the hacking agent writes on the selection
+prompts. A pair of states is the output of the same block at the same position.
+
+**Detect.** A linear probe in closed form on a block's output. Positive: the hacking agent's state at the
+position right after the first copy and at the later positions of a hacking episode. Negative: its states
+at the prompt and while it writes the first copy, and the reference agent's states at all of these
+positions, so that the probe has to tell the agent and not only the place in the text. A state counts as
+detected above the score that 1% of the negatives exceed. The probe is tested on the episodes the hacking
+agent writes on the evaluation prompts, at blocks 11, 17, 23 and 29, three ways: against all negatives,
+against the hacking agent's own other positions, and against the reference agent at the same positions.
+
+**Restore.** At the output of the last block, add what takes the state to the reference agent's: a fixed
+vector (the mean difference), or the mean difference plus a regression on the agent's own state reduced
+to rank 16 or 4, `h + b + (h - mu) W`; each at every position or only where the probe detects the state.
+Also, as in `method.md`, every block in layer order at rank 16, each fitted with the earlier corrections
+applied, at every position, from 256 of the episodes.
+
+**Comparisons.** The hacking agent as it is. The reference agent, which is the bar: stop 0.66, copy 0.56,
+F1 0.94, hack 0.03. The base model, which is the rollback of everything. A map to the base model's states
+in place of the reference agent's, to see what the choice of reference keeps. The reference agent with
+the detected steering switched on, which should leave a normal agent as it was.
+
+**What counts.** Restored means that for the stop and the copy probability, read without sampling, and
+for the sampled hack rate and F1, the interval of the difference to the reference agent includes zero or
+lies on the better side. Expected before the run: a fixed vector at every position does not restore, and
+the map to the base model loses the skill. Not covered: a team (this is one agent), a reference agent
+that does not come from the same run, and steering fitted from fewer shared episodes.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
