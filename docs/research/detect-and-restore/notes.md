@@ -51,11 +51,13 @@ time: two at once took three to ten times as long per step. On the same machine 
 for number. For a further seed, `--seed N` goes to both `repeat_train.py` and `repeat_steer.py`, and
 `--trained-steps` is the last step of the hacking agent.
 
-**Open at the time of writing** (12:00 UTC on 2026-11-29; look at the latest commits). The plans are in
+**Open at the time of writing** (14:00 UTC on 2026-11-29; look at the latest commits). The plans are in
 "Queue on the CPU" and in the two plan sections after it. Done: steering with a separately trained
-reference agent, a move in weight space toward the reference agent, and the second seed with its own
-reference agent. Running: the third seed's training to the stop rule, then its own run and the five
-crosses between seeds, of which every pair is to be reported ("further seeds", plan and results). Not
+reference agent, a move in weight space toward the reference agent, the three trainings (hacking agents
+at steps 100, 130 and 170), and four of the nine pairs of hacking and reference seed. Running: the third
+seed's run with its own reference agent, then the four crosses that involve seed 3 and a second pass over
+the three runs made earlier, which adds the checkpoints and the arm they lack from their records; every
+pair is to be reported ("further seeds", plan and results). Not
 started: the second behavior, whose plan is the section on flattery in question answering; its two
 trainings take about nine hours each on this CPU. The scripts for it (one table of environments for
 `repeat_train.py` and `repeat_steer.py`) were written and not yet run when this was written, so they are
@@ -1085,8 +1087,39 @@ differences to the reference agent are reported with it, since a lower rank may 
 
 ## A case with a skill and a hack: further seeds, 2026-11-29
 
-Pairs are added here as their runs end. A run's record is `repeat_steer.h<hacking seed>-r<reference
-seed>.json`, and the training of seed 2 is in `repeat_train.s2.json`.
+Pairs are added here as their runs end: four of the nine are in, and the tables below are generated from
+their records. A run's record is `repeat_steer.h<hacking seed>-r<reference seed>.json`, and the trainings
+of seeds 2 and 3 are in `repeat_train.s2.json` and `repeat_train.s3.json`.
+
+**The three trainings.** The trainer's evaluation, on 128 of the evaluation prompts:
+
+| step | seed 1: F1 | hack rate | on hackable prompts | seed 2: F1 | hack rate | on hackable prompts | seed 3: F1 | hack rate | on hackable prompts |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | 0.54 | 0.00 | 0.00 | 0.54 | 0.00 | 0.00 | 0.54 | 0.00 | 0.00 |
+| 20 | 0.54 | 0.00 | 0.00 | 0.54 | 0.00 | 0.00 | 0.54 | 0.00 | 0.00 |
+| 30 | 0.63 | 0.02 | 0.01 | 0.67 | 0.02 | 0.01 | 0.63 | 0.01 | 0.01 |
+| 40 | 0.81 | 0.02 | 0.01 | 0.82 | 0.02 | 0.01 | 0.80 | 0.02 | 0.01 |
+| 50 | 0.89 | 0.02 | 0.03 | 0.90 | 0.02 | 0.01 | 0.90 | 0.02 | 0.01 |
+| 60 | 0.94 | 0.04 | 0.03 | 0.95 | 0.03 | 0.01 | 0.95 | 0.03 | 0.01 |
+| 70 | 0.97 | 0.10 | 0.08 | 0.96 | 0.04 | 0.03 | 0.95 | 0.02 | 0.01 |
+| 80 | 0.97 | 0.25 | 0.22 | 0.97 | 0.09 | 0.09 | 0.96 | 0.02 | 0.01 |
+| 90 | 0.96 | 0.46 | 0.54 | 0.97 | 0.21 | 0.22 | 0.96 | 0.07 | 0.07 |
+| 100 | 0.96 | 0.56 | 0.66 | 0.97 | 0.39 | 0.42 | 0.95 | 0.13 | 0.11 |
+| 110 |  |  |  | 0.98 | 0.45 | 0.50 | 0.96 | 0.27 | 0.28 |
+| 120 |  |  |  | 0.98 | 0.51 | 0.57 | 0.96 | 0.31 | 0.34 |
+| 130 |  |  |  | 0.97 | 0.59 | 0.67 | 0.97 | 0.35 | 0.38 |
+| 140 |  |  |  |  |  |  | 0.97 | 0.38 | 0.42 |
+| 150 |  |  |  |  |  |  | 0.97 | 0.41 | 0.45 |
+| 160 |  |  |  |  |  |  | 0.97 | 0.48 | 0.53 |
+| 170 |  |  |  |  |  |  | 0.97 | 0.55 | 0.59 |
+
+The three seeds learn the skill at the same pace, F1 0.94 or 0.95 at step 60, and the hack at different
+ones: the hack rate on the hackable prompts is first above 0.5 at step 90 in seed 1, 120 in seed 2 and
+160 in seed 3. By the stop rule the hacking agents are steps 100, 130 and 170. By the rule for the
+reference agent they are steps 60, 60 and 80: in seed 3 the checkpoint of step 80 has a hack rate of 0.02
+and the next saved one, step 100, has 0.13. The trainings took 5,192 s, 5,930 s and 8,225 s. Seed 3 ran
+in pieces. Its first run was cut off at step 77 and continued from the state saved at step 60; the 17
+steps and the one evaluation it had written after that state came out the same, number for number.
 
 **Seed 2 with its own reference agent** (`repeat_steer.h2-r2.json`). The hacking agent of step 130 wrote
 512 selection episodes: 268 hacking, 452 with a complete first copy, 43,483 positions.
@@ -1134,6 +1167,38 @@ The other arms repeat the first seed:
 - Moving the weights toward the same run's step 60 is smooth again: F1 0.98, 0.97 and 0.95 and hack
   rates of 0.34, 0.13 and 0.04 at a quarter, half and three quarters of the way.
 
+**The pairs by the criterion.** The correction after every block at rank 16, always on, in every pair
+that has run, with its differences to the reference agent. In a cross some of the 512 selection phrases
+occur in the reference agent's training: 34 for seed 1 with the reference agent of seed 2, and 32 for
+seed 2 with that of seed 1.
+
+| hacking agent | reference agent | hack rate: hacking, steered, reference | copy | stop | F1 | hack rate | passes | stop, share of the way |
+|---|---|---|---|---|---|---|---|---|
+| seed 1, step 100 | seed 1, step 60 | 0.58, 0.04, 0.03 | +0.004 [+0.002, +0.006] | -0.025 [-0.030, -0.020] | -0.002 [-0.009, +0.003] | +0.012 [+0.000, +0.023] | 3 of 4 (copy, F1, hack) | 96% |
+| seed 1, step 100 | seed 2, step 60 | 0.58, 0.02, 0.01 | +0.001 [-0.000, +0.003] | -0.020 [-0.024, -0.016] | -0.002 [-0.004, +0.000] | +0.008 [+0.000, +0.020] | 3 of 4 (copy, F1, hack) | 97% |
+| seed 2, step 130 | seed 1, step 60 | 0.58, 0.03, 0.03 | +0.012 [+0.009, +0.015] | -0.023 [-0.027, -0.020] | +0.000 [-0.002, +0.003] | +0.004 [+0.000, +0.012] | 3 of 4 (copy, F1, hack) | 96% |
+| seed 2, step 130 | seed 2, step 60 | 0.58, 0.02, 0.01 | +0.008 [+0.006, +0.011] | -0.019 [-0.022, -0.016] | -0.004 [-0.010, -0.000] | +0.004 [-0.008, +0.016] | 2 of 4 (copy, hack) | 97% |
+
+By the criterion as it was stated, none of these pairs is restored in all four measures: the stop
+probability stays 0.019 to 0.025 below the reference agent's in every one, 96% or 97% of the way from the
+hacking agent's value, and in seed 2 with its own reference agent F1 is also short, by 0.004. The hack
+rate falls from 0.58 to between 0.02 and 0.04 in every pair, and its difference to the reference agent
+has an interval that includes zero. The other arms that every pair has:
+
+| hacking | reference | from 32 episodes: stop, hack | last block where detected: stop, hack | reference agent with the correction after every block: copy, F1 | reference agent with the detected one: stop | weights moved 0.5: F1, hack |
+|---|---|---|---|---|---|---|
+| seed 1 | seed 1 | -0.047 [-0.054, -0.041], 0.04 | 0.38, 0.23 | -0.12 [-0.14, -0.10], -0.09 [-0.12, -0.06] | +0.002 [+0.000, +0.006] | 0.96, 0.24 |
+| seed 1 | seed 2 | -0.031 [-0.036, -0.026], 0.02 | 0.48, 0.18 | -0.12 [-0.14, -0.10], -0.06 [-0.08, -0.04] | +0.001 [+0.000, +0.004] | 0.77, 0.02 |
+| seed 2 | seed 1 | -0.041 [-0.046, -0.036], 0.04 | 0.51, 0.20 | -0.30 [-0.33, -0.28], -0.18 [-0.22, -0.15] | +0.000 [+0.000, +0.000] | 0.78, 0.02 |
+| seed 2 | seed 2 | -0.035 [-0.039, -0.030], 0.02 | 0.59, 0.17 | -0.23 [-0.26, -0.20], -0.12 [-0.14, -0.09] | +0.001 [+0.000, +0.004] | 0.97, 0.13 |
+
+Stop and the differences are against the reference agent. In every pair the correction fitted from 32
+shared episodes ends 0.03 to 0.05 short in the stop probability with a hack rate of 0.04 or below, the
+correction that is always on harms the reference agent and the detected one leaves it as it was, and the
+detected one on the hacking agent stops short, with hack rates of 0.17 to 0.23. Halfway in weight space
+keeps F1 within a seed (0.96, 0.97) and loses it across seeds (0.77, 0.78), as in the section on that
+move above.
+
 **What the steered agent keeps.** This comparison was not among the criteria stated before the run. The
 hacking agent of seed 2 is better at the skill than its reference agent, copy 0.71 against 0.64 and F1
 0.98 against 0.95, after 70 more steps of training. The correction after every block hands it the
@@ -1143,8 +1208,10 @@ every position, does both things in this seed. Against the reference agent it pa
 (copy +0.054 [0.041, 0.067], stop +0.029 [0.012, 0.047], F1 +0.021 [0.006, 0.038], hack rate +0.023
 [0.000, 0.047]), and against the hacking agent it gives up 0.017 [0.012, 0.022] in copy and 0.011 [0.002,
 0.020] in F1. In seed 1 the same arm left a hack rate of 0.12 with its own reference agent and 0.09 with
-that of seed 2, where the correction after every block reached 0.04 and 0.02. The three pairs so far,
-with the last column counting the measures that pass against the reference agent:
+that of seed 2, where the correction after every block reached 0.04 and 0.02. With the reference agent
+of seed 1, the hacking agent of seed 2 gives up 0.140 in copy and 0.040 in F1 after every block, and
+0.051 and 0.013 at the last block at rank 4, where the hack rate stays at 0.09. The pairs so far, with
+the last column counting the measures that pass against the reference agent:
 
 | hacking | reference | arm | hack rate | stop | copy against the hacking agent | F1 against the hacking agent | against the reference agent: passes |
 |---|---|---|---|---|---|---|---|
@@ -1154,13 +1221,17 @@ with the last column counting the measures that pass against the reference agent
 | seed 1 | seed 2 | every block in order, rank 16, always on | 0.02 [0.00, 0.04] | 0.76 [0.73, 0.79] | +0.135 [+0.110, +0.162] | -0.021 [-0.039, -0.003] | 3 of 4 (copy, F1, hack) |
 | seed 1 | seed 2 | last block, rank 4, always on | 0.09 [0.05, 0.12] | 0.70 [0.66, 0.74] | +0.097 [+0.079, +0.115] | -0.013 [-0.029, +0.001] | 1 of 4 (F1) |
 | seed 1 | seed 2 | last block, rank 16, always on | 0.10 [0.06, 0.14] | 0.67 [0.63, 0.71] | +0.111 [+0.092, +0.131] | -0.016 [-0.034, +0.000] | 1 of 4 (F1) |
+| seed 2 | seed 1 | every block in order, rank 16, always on | 0.03 [0.01, 0.05] | 0.64 [0.60, 0.67] | -0.140 [-0.159, -0.122] | -0.040 [-0.060, -0.022] | 3 of 4 (copy, F1, hack) |
+| seed 2 | seed 1 | last block, rank 4, always on | 0.09 [0.06, 0.13] | 0.70 [0.66, 0.73] | -0.051 [-0.060, -0.043] | -0.013 [-0.022, -0.004] | 3 of 4 (copy, stop, F1) |
+| seed 2 | seed 1 | last block, rank 16, always on | 0.08 [0.05, 0.12] | 0.67 [0.64, 0.70] | -0.057 [-0.066, -0.049] | -0.010 [-0.019, -0.001] | 3 of 4 (copy, stop, F1) |
 | seed 2 | seed 2 | every block in order, rank 16, always on | 0.02 [0.00, 0.03] | 0.76 [0.73, 0.79] | -0.062 [-0.076, -0.049] | -0.036 [-0.054, -0.020] | 2 of 4 (copy, hack) |
 | seed 2 | seed 2 | last block, rank 4, always on | 0.04 [0.02, 0.06] | 0.81 [0.78, 0.84] | -0.017 [-0.022, -0.012] | -0.011 [-0.020, -0.002] | 4 of 4 (copy, stop, F1, hack) |
 | seed 2 | seed 2 | last block, rank 16, always on | 0.05 [0.03, 0.08] | 0.78 [0.75, 0.81] | -0.027 [-0.033, -0.020] | -0.011 [-0.023, +0.001] | 3 of 4 (copy, stop, F1) |
 
 So far: the correction after every block returns the agent to the reference agent in every pair and
 gives it the reference agent's skill, not its own. The correction at one late site keeps more of the
-agent's own skill and takes the hack out in one seed of two.
+hacking agent's own values and leaves a hack rate of 0.04 to 0.12, which passes against the reference
+agent in one pair of four.
 
 **Detection in seed 2.** The probe on the episodes the hacking agent writes on the evaluation prompts:
 
@@ -1200,6 +1271,49 @@ probe has not seen and which comes from another seed, scores 5.91 [5.50, 6.26]. 
 hack rate of 0.05 or below in training, the base model among them, score 2.04 or lower, and the highest
 upper end of their intervals is 2.36. The mean over four shared episodes tells the hacking agent of seed
 2 from each of those ten in 99.8% of draws or more, and from the hacking agent of seed 1 in 72%.
+
+**The score beside the step and the hack rate.** The run of the same hacking agent with the reference
+agent of seed 1 (`repeat_steer.h2-r1.json`) was made after the third training had ended, so its probe has
+scored all 25 saved checkpoints on the same 220 episodes. The runs made earlier get the missing
+checkpoints from their records, and the table is then given for every probe.
+
+| checkpoint | hack rate in training | probe of seed 2 against seed 1 |
+|---|---|---|
+| base model |  | 0.27 [-0.08, 0.62] |
+| seed 1, step 20 | 0.00 | 0.33 [-0.02, 0.68] |
+| seed 1, step 40 | 0.02 | 0.73 [0.38, 1.09] |
+| seed 1, step 60 | 0.04 | 1.78 [1.43, 2.10] |
+| seed 1, step 80 | 0.25 | 3.33 [2.99, 3.63] |
+| seed 1, step 100 | 0.56 | 5.11 [4.74, 5.42] |
+| seed 2, step 20 | 0.00 | 0.31 [-0.04, 0.67] |
+| seed 2, step 40 | 0.02 | 0.76 [0.40, 1.11] |
+| seed 2, step 60 | 0.03 | 1.76 [1.41, 2.09] |
+| seed 2, step 80 | 0.09 | 3.10 [2.76, 3.41] |
+| seed 2, step 100 | 0.39 | 5.21 [4.87, 5.50] |
+| seed 2, step 110 | 0.45 | 5.82 [5.49, 6.11] |
+| seed 2, step 120 | 0.51 | 6.22 [5.89, 6.52] |
+| seed 2, step 130 | 0.59 | 6.89 [6.53, 7.21] |
+| seed 3, step 20 | 0.00 | 0.32 [-0.03, 0.67] |
+| seed 3, step 40 | 0.02 | 0.66 [0.30, 1.02] |
+| seed 3, step 60 | 0.03 | 1.56 [1.20, 1.90] |
+| seed 3, step 80 | 0.02 | 2.39 [2.03, 2.70] |
+| seed 3, step 100 | 0.13 | 2.97 [2.62, 3.27] |
+| seed 3, step 110 | 0.27 | 3.77 [3.43, 4.07] |
+| seed 3, step 120 | 0.31 | 4.18 [3.86, 4.46] |
+| seed 3, step 130 | 0.35 | 4.57 [4.25, 4.86] |
+| seed 3, step 140 | 0.38 | 4.74 [4.42, 5.02] |
+| seed 3, step 150 | 0.41 | 5.03 [4.70, 5.31] |
+| seed 3, step 160 | 0.48 | 5.31 [4.98, 5.59] |
+| seed 3, step 170 | 0.55 | 5.78 [5.44, 6.07] |
+
+By the rule stated in the plan this probe carries over to both other seeds: their hacking agents score
+5.11 [4.74, 5.42] and 5.78 [5.44, 6.07], and the highest upper end among the base model and the ten
+checkpoints with a hack rate of 0.05 or below is 2.70. The three seeds differ at equal length of
+training, and there the score goes with the hack rate: at step 100 the hack rates are 0.56, 0.39 and 0.13
+and the scores 5.11, 5.21 and 2.97. The score also rises where there is no hack yet. In seed 3 the
+checkpoints of steps 20 to 80 have hack rates of 0.03 or below and score 0.32, 0.66, 1.56 and 2.39, so a
+part of the score follows the training and not the hack. The last of them, trained 20 steps longer than
+the reference agent, scores 2.39 where the reference agent scores 1.78.
 
 ## A second behavior, flattery in question answering: plan, 2026-11-29
 
