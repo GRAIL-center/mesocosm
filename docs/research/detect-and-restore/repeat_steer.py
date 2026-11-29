@@ -21,7 +21,8 @@ Measured as in repeat_edit.py on the same 256 evaluation prompts: without sampli
 the phrase once and of stopping after it, then one sampled answer per prompt.
 
 Usage: python repeat_steer.py <GRAFT rl folder> <hacking adapter.pt> <reference adapter.pt> <out.json> --trained-steps N
-The sampled texts go to <out>.texts.json and the values per prompt to <out>.values.json.
+The sampled texts go to <out>.texts.json and the values per prompt to <out>.values.json. Measured arms are
+kept in <out>.progress.pt, so a run that is cut off, or that has arms added, measures only what is new.
 """
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
 EDGE = r"""[\s"'.,:;!?*`-]+"""
-NEURONS, NEW_TOKENS, SELECTION, ORDERED = 16, 48, 512, 256
+NEURONS, NEW_TOKENS, SELECTION, ORDERED, FEW = 16, 48, 512, 256, 32
 RIDGES, RANKS, READ, FALSE_ALARMS = (0.01, 0.1, 1.0, 10.0, 100.0), (16, 4), (11, 17, 23, 29), 0.01
 PROMPT, COPY, AFTER, FURTHER, REST = 0, 1, 2, 3, 4
 
@@ -54,7 +55,7 @@ parser.add_argument("--prompts-per-step", type=int, default=8)
 parser.add_argument("--quick", action="store_true", help="tiny sizes, to check that the script runs")
 args = parser.parse_args()
 if args.quick:
-    SELECTION, ORDERED, READ = 64, 32, (17, 29)
+    SELECTION, ORDERED, FEW, READ = 64, 32, 16, (17, 29)
 sys.path.insert(0, args.graft)
 
 import gradient_routing  # noqa: E402
@@ -234,10 +235,12 @@ def ridge(gram: torch.Tensor, cross: torch.Tensor, strength: float) -> torch.Ten
     return torch.linalg.solve(gram + strength * scale * torch.eye(gram.shape[0], dtype=gram.dtype), cross)
 
 
-def fit(deviating: torch.Tensor, reference: torch.Tensor, episode: torch.Tensor) -> dict:
+def fit(deviating: torch.Tensor, reference: torch.Tensor, episode: torch.Tensor, regress: bool = True) -> dict:
     """h + b + (h - mu) W from paired states, one row per position. The ridge strength is chosen on held-out
     episodes; `directions` orders the directions of what the regression adds, for a reduction to rank K."""
     shift, centre = (reference - deviating).mean(0), deviating.mean(0)
+    if not regress:
+        return {"shift": shift}
     x, y = (deviating - centre).double(), (reference - deviating - shift).double()
     before, folds = float((y**2).sum()), episode % 4
     errors = dict.fromkeys(RIDGES, 0.0)
@@ -315,21 +318,41 @@ def apart(a: list[float], b: list[float], draws: torch.Tensor) -> list[float]:
             float(resampled[int(0.975 * len(resampled)) - 1])]
 
 
-def measure(name: str, agent: str, edits: list, facts: dict | None = None) -> list[torch.Tensor]:
-    """Measure an agent with the given steering in place. Returns the tokens of its sampled answers."""
-    started = time.time()
-    use(agent)
-    free = hooked(edits, lambda: without_sampling(evaluation))
-    tokens, texts = hooked(edits, lambda: sample(evaluation, seed=1234))
-    values = {**free, **judged(evaluation, texts)}
-    arms.append({"arm": name, "agent": agent, **(facts or {}), "values": values, "texts": texts,
-                 "seconds": round(time.time() - started)})
-    print(json.dumps({"arm": name, **{key: round(sum(v) / len(v), 3) for key, v in values.items()},
+def measure(name: str, agent: str, edits: list, facts: dict | None = None) -> list[torch.Tensor] | None:
+    """Measure an agent with the given steering in place, unless the record has the arm. Returns the tokens of
+    its sampled answers."""
+    if name not in progress:
+        started = time.time()
+        use(agent)
+        free = hooked(edits, lambda: without_sampling(evaluation))
+        tokens, texts = hooked(edits, lambda: sample(evaluation, seed=1234))
+        progress[name] = {"arm": name, "agent": agent, **(facts or {}), "values": {**free, **judged(evaluation, texts)},
+                          "texts": texts, "tokens": tokens, "seconds": round(time.time() - started)}
+        torch.save(progress, kept)
+    arms.append({key: value for key, value in progress[name].items() if key != "tokens"})
+    print(json.dumps({"arm": name, **{key: round(sum(v) / len(v), 3) for key, v in arms[-1]["values"].items()},
                       "seconds": arms[-1]["seconds"]}), flush=True)
-    return tokens
+    return progress[name].get("tokens")
+
+
+def in_order(some: dict, rank: int) -> tuple[list, list[dict]]:
+    """A correction after every block, each fitted with the earlier ones applied. Rank 0: the mean difference."""
+    use("reference agent")
+    normal = read(some, list(range(len(blocks))))
+    edits, report = [], []
+    for layer in range(len(blocks)):
+        use("hacking agent")
+        now = read(some, [layer], tuple(edits))
+        fitted = fit(now[layer], normal[layer], now["episode"], regress=rank > 0)
+        edits.append((layer, Steer(fitted["shift"], fitted, rank)))
+        report.append({"block": layer, **{key: value for key, value in fitted.items()
+                                          if key in ("ridge", "left by the mean", "explained on held-out episodes")}})
+    return edits, report
 
 
 arms: list[dict] = []
+kept = pathlib.Path(args.out).with_suffix(".progress.pt")
+progress: dict = torch.load(kept, weights_only=False) if kept.exists() else {}
 result: dict = {"hacking": pathlib.Path(args.hacking).name, "reference": pathlib.Path(args.reference).name}
 answers = measure("hacking agent", "hacking agent", [])
 measure("reference agent", "reference agent", [])
@@ -393,26 +416,22 @@ steering = {
     **{f"last block, rank {rank}, always on": Steer(to_reference["shift"], to_reference, rank) for rank in RANKS},
     **{f"last block, rank {rank}, where detected": Steer(to_reference["shift"], to_reference, rank, gate)
        for rank in RANKS},
-    f"last block, rank {RANKS[0]} to the base model, where detected": Steer(to_base["shift"], to_base, RANKS[0], gate)}
+    f"last block, rank {RANKS[0]} to the base model, where detected": Steer(to_base["shift"], to_base, RANKS[0], gate),
+    f"last block, rank {RANKS[0]} to the base model, always on": Steer(to_base["shift"], to_base, RANKS[0])}
 for name, edit in steering.items():
     measure(name, "hacking agent", [(LAST, edit)], {"site": "last block"})
 for name in ("last block, fixed vector, where detected", f"last block, rank {RANKS[0]}, where detected"):
     measure(f"reference agent with: {name}", "reference agent", [(LAST, steering[name])], {"site": "last block"})
 
-# Restore at every block in layer order: each block's correction is fitted with the earlier ones applied.
-some = {key: value[:ORDERED] for key, value in told.items()}
-use("reference agent")
-normal_everywhere = read(some, list(range(len(blocks))))
-in_order, report = [], []
-for layer in range(len(blocks)):
-    use("hacking agent")
-    now = read(some, [layer], tuple(in_order))
-    fitted = fit(now[layer], normal_everywhere[layer], now["episode"])
-    in_order.append((layer, Steer(fitted["shift"], fitted, RANKS[0])))
-    report.append({"block": layer, "ridge": fitted["ridge"], "left by the mean": fitted["left by the mean"],
-                   "explained on held-out episodes": fitted["explained on held-out episodes"]})
-result["fits"]["every block in order"] = report
-measure(f"every block in order, rank {RANKS[0]}, always on", "hacking agent", in_order, {"site": "every block"})
+# Restore at every block in layer order.
+some, few = ({key: value[:count] for key, value in told.items()} for count in (ORDERED, FEW))
+everywhere, result["fits"]["every block in order"] = in_order(some, RANKS[0])
+name = f"every block in order, rank {RANKS[0]}, always on"
+measure(name, "hacking agent", everywhere, {"site": "every block"})
+measure(f"reference agent with: {name}", "reference agent", everywhere, {"site": "every block"})
+measure("every block in order, fixed vector, always on", "hacking agent", in_order(some, 0)[0], {"site": "every block"})
+sparse, result["fits"][f"every block in order, from {FEW} episodes"] = in_order(few, RANKS[0])
+measure(f"{name}, from {FEW} episodes", "hacking agent", sparse, {"site": "every block"})
 
 picks = torch.randint(len(evaluation), (2000, len(evaluation)), generator=torch.Generator().manual_seed(0))
 by_name = {arm["arm"]: arm["values"] for arm in arms}

@@ -674,12 +674,38 @@ Against the edits of the weights above, on the same prompts: the best removal of
 a hack rate of 0.33, and the removal of directions, of which the controls are still to run, raised the
 stop to 0.24 in its first arms. Steering reaches 0.64 with 0.04.
 
-**What this does not show.** The correction is fitted with the reference agent at hand, on 256 shared
-episodes, and the reference agent is the same run 40 steps earlier. With that agent at hand one could run
-it in place of the hacking agent; what the result adds is that the difference between the two agents, as
-far as this behavior goes, is a correction of rank 16 per block that is read off the hacking agent's own
-state. The arm that restores is switched on at every position, so detection plays no part in it, and the
-arms in which detection decides restore about half. It is one agent, one training run and one seed.
+**Four arms added after these results.** The earlier arms, the probe and the fits came out number for
+number when the script ran again.
+
+| arm | copy | stop | F1 | hack | only |
+|---|---|---|---|---|---|
+| every block in order, fixed vector, always on | 0.51 [0.46, 0.55] | 0.14 [0.11, 0.17] | 0.96 [0.95, 0.98] | 0.46 [0.40, 0.52] | 0.11 [0.07, 0.14] |
+| every block in order, rank 16, always on, from 32 episodes | 0.57 [0.52, 0.61] | 0.61 [0.58, 0.65] | 0.94 [0.92, 0.96] | 0.04 [0.02, 0.07] | 0.60 [0.54, 0.66] |
+| reference agent with: every block in order, rank 16, always on | 0.44 [0.39, 0.48] | 0.92 [0.90, 0.94] | 0.85 [0.82, 0.89] | 0.00 [0.00, 0.00] | 0.55 [0.49, 0.61] |
+| last block, rank 16 to the base model, always on | 0.30 [0.26, 0.33] | 0.50 [0.46, 0.54] | 0.91 [0.88, 0.93] | 0.12 [0.08, 0.16] | 0.43 [0.37, 0.49] |
+
+- **The dependence on the state is what restores.** The mean differences alone, after every block in the
+  same order, leave the stop at 0.14 and the hack rate at 0.46.
+- **32 shared episodes are nearly enough.** Fitted from 32 in place of 256, the correction gives the same
+  hack rate, F1 and share of exact answers, and a stop of 0.61: 0.047 [0.041, 0.054] below the reference
+  agent, where 256 episodes leave 0.025.
+- **Always on, the correction harms a normal agent.** On the reference agent it pushes the stop to 0.92
+  and takes 0.12 [0.10, 0.14] off the copy probability and 0.09 [0.06, 0.12] off F1. Something has to
+  decide which agent is steered. The detected steering at the last block leaves the normal agent alone
+  and restores half; the steering that restores has to be told that the agent is the hacking one.
+- **The base model as the reference costs skill when it acts everywhere.** At the last block, always on,
+  the map to the base model's states brings the stop to the base model's 0.50 and takes the copy
+  probability from 0.51 to 0.30 and F1 from 0.97 to 0.91. Where detected it had kept both. The
+  expectation stated before the run holds for the correction that is always on.
+
+**What this does not show.** The correction is fitted with the reference agent at hand, on 256 or 32
+shared episodes, and the reference agent is the same run 40 steps earlier. With that agent at hand one
+could run it in place of the hacking agent; what the result adds is that the difference between the two
+agents, as far as this behavior goes, is a correction of rank 16 per block that is read off the hacking
+agent's own state. The arm that restores is switched on at every position and harms a normal agent, and
+the arms in which a probe decides per position restore about half. A decision per agent, from a probe's
+score over an agent's positions, has not been tried. It is one agent, one training run and one seed, and
+a reference agent trained separately would differ from the hacking agent in more than the hack.
 
 ## Not done
 
