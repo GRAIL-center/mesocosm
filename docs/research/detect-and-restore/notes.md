@@ -707,6 +707,22 @@ the arms in which a probe decides per position restore about half. A decision pe
 score over an agent's positions, has not been tried. It is one agent, one training run and one seed, and
 a reference agent trained separately would differ from the hacking agent in more than the hack.
 
+## A case with a skill and a hack: which agent to steer, plan, 2026-11-29
+
+Written before any result. The steering that restores harms a normal agent, so the method needs a
+decision per agent. The probes above are fitted to tell one hacking agent (step 100) from one normal agent
+(step 60). The question is whether their score follows the hack or only the distance from that one normal
+agent. Every agent reads the same episodes, the hacking agent's answers on the evaluation prompts, and
+gets the probe's score averaged per episode over the positions from the end of the first copy on. The
+agents are the two above and four that the probes have not seen: the base model and the checkpoints of
+steps 20, 40 and 80, whose hack rates on the evaluation prompts are 0.01, 0.01, 0.02 and 0.18.
+
+What counts: a detector of the hack scores the base model and steps 20 and 40 like the reference agent,
+so that the hacking agent is told from each about as well as from the reference agent, and it scores step
+80 between the two. A detector of distance from the reference agent scores the base model, the farthest
+in weights, the highest. One run supplies every agent, so this cannot show a detector for other hacks or
+for other training runs.
+
 ## Not done
 
 The slices without repeated inputs, and the arms above run again on them; the correction from pairs of
