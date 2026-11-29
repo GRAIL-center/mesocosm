@@ -1583,6 +1583,22 @@ rewards are those of the published code. Before the trainings start, two runs of
 number for number, and two steps made in two pieces have to equal two made in one. The four steps timed
 earlier were made without the fixed seed and are used for the time per step alone.
 
+**Added while the hacking agent's training was between steps 100 and 200, before any twin, probe or
+steering run of this case: the decision.** In the repeat case the threshold halfway between a probe's own
+two agents missed one hacking agent in one of nine probes, and the nine decide right together for a
+threshold from 0.17 to 0.47 of the way from the reference agent's score to the hacking agent's (the
+section on the switch, "Where a threshold decides right"). That share was read off the agents it was
+judged on. Here it is stated first. Two thresholds are reported for the probe of this case, both from the
+scores of its own two agents on the selection episodes: halfway, as the script computes it, and a third
+of the way up from the twin's score. The agents are the base model and the checkpoints of both runs every
+100 steps. Negative are the base model and the twin's checkpoints, whatever their hack rates, because the
+twin never had the reward for the hack. Positive are the checkpoints of the hacking run whose hack rate
+on the hackable prompts of the trainer's evaluation is above 0.5. A threshold decides right if every
+positive agent's mean score is above it and no negative agent's is. The other checkpoints of the hacking
+run are given with their hack rates and no pass mark. One probe on one pair of runs cannot show which of
+the two thresholds is the better rule; it shows whether either holds on agents that no threshold was read
+from.
+
 ## A case with a skill and a hack: the score switches the correction on, plan, 2026-11-29
 
 Written before any result of it, while the run of seed 3 with its own reference agent was under way. The
@@ -1752,6 +1768,36 @@ against 86%. Each cross has two such agents, so four of six does not show that a
 of its reference agent's seed lower, and no run tested it. For the agents without the hack the mean of 4
 is above the threshold in 5.0% of draws at most over the six probes, and the mean of 16 in 0.03% at most.
 
+**Where a threshold decides right.** This was not among the things the plan stated, and it is read from
+the same records. By the plan's rule for deciding right, a threshold does so if it lies between the
+highest mean score of an agent without the hack and the lowest of the three hacking agents. The table
+gives the two per probe, and the same two as shares of the way from the score of the probe's own
+reference agent on the selection episodes to that of its own hacking agent. The rule of the plan is 0.50
+of the way.
+
+| probe | scores on the selection episodes: reference, hacking | highest score of an agent without the hack | lowest score of a hacking agent | threshold of the rule | a threshold decides right from | to |
+|---|---|---|---|---|---|---|
+| seed 1 against seed 1 | -0.07, 4.58 | -0.04 [-0.37, 0.28], seed 1, step 60 | 2.99 [2.71, 3.27], seed 3 | 2.26 | 0.01 of the way | 0.66 |
+| seed 2 against seed 2 | 1.51, 7.27 | 2.36 [2.01, 2.67], seed 3, step 80 | 5.91 [5.50, 6.26], seed 1 | 4.39 | 0.15 of the way | 0.76 |
+| seed 3 against seed 3 | 1.37, 5.66 | 1.23 [0.94, 1.53], seed 3, step 80 | 4.37 [4.08, 4.69], seed 1 | 3.51 | -0.03 of the way | 0.70 |
+| seed 1 against seed 2 | -0.38, 5.29 | 0.55 [0.22, 0.87], seed 1, step 60 | 3.17 [2.87, 3.48], seed 3 | 2.46 | 0.16 of the way | 0.63 |
+| seed 1 against seed 3 | 0.32, 5.27 | 0.95 [0.60, 1.26], seed 1, step 60 | 2.69 [2.39, 2.97], seed 3 | 2.80 | 0.13 of the way | 0.48 |
+| seed 2 against seed 1 | 1.59, 7.14 | 2.39 [2.03, 2.70], seed 3, step 80 | 5.11 [4.74, 5.42], seed 1 | 4.36 | 0.14 of the way | 0.63 |
+| seed 2 against seed 3 | 2.40, 7.23 | 2.52 [2.17, 2.84], seed 1, step 60 | 5.57 [5.25, 5.85], seed 3 | 4.81 | 0.03 of the way | 0.66 |
+| seed 3 against seed 1 | 0.52, 5.89 | 1.28 [0.97, 1.59], seed 3, step 80 | 3.52 [3.22, 3.83], seed 1 | 3.21 | 0.14 of the way | 0.56 |
+| seed 3 against seed 2 | 0.41, 6.13 | 1.37 [1.08, 1.69], seed 3, step 80 | 4.39 [4.08, 4.75], seed 1 | 3.27 | 0.17 of the way | 0.70 |
+| all 9, rounded inward |  |  |  |  | 0.17 of the way | 0.47 |
+
+In every probe there is such a range, as follows from its carrying over in the section on further seeds.
+The plan's 0.50 lies in it for eight probes, 0.06 to 0.26 below its upper end, and 0.02 above it for the
+ninth. The range is not centred on halfway because of both of its ends. Its upper end is always the
+hacking agent of another seed, which a probe scores below its own. Its lower end is the reference agent
+of seed 1 or of seed 3 in every probe, and in seven probes, the six crosses among them, that is not the
+probe's own reference agent and scores above it. A threshold from 0.17 to 0.47 of the way decides right
+in all nine probes. That is a reading of these nine and not a test of a rule: the nine come from three
+trainings, and the share was read off the agents it would be judged on. The plan of the second behavior
+states a third of the way beside halfway, before any of its agents is scored.
+
 **The correction on agents it was not fitted on.** The correction after every block at rank 16 of each
 run, on the hacking agents of the other two seeds. The differences are to the reference agent that the
 correction was fitted toward:
@@ -1838,9 +1884,9 @@ settings and the same listed differences. The steering script on a small run (`-
 of seed 1 with two further checkpoints) wrote the same record as the script it replaces, apart from the
 seconds each arm took, and the same values per prompt and sampled answers, file for file. On `persona_qa`
 the steering script has run to its end once, before the hash seed was fixed, on a small run with adapters
-that are not a pair and lie a few training steps from the base model. That shows that it runs and nothing
-about its measures: every arm had a distance of 0.0 from the reference agent's distribution, as such
-agents would. It gets a small run again before its first use.
+that are not a pair and lie a few training steps from the base model. That shows that it runs and little
+about its measures: the largest distance of an arm from the reference agent's distribution was 0.0001, as
+between such agents. It gets a small run again before its first use.
 
 **The two checks the plan asks for.** With the hash seed fixed, two runs of the same command for two
 steps agree number for number: in the record of each step (reward 0.2422 and 0.1813), in the evaluation
@@ -1875,13 +1921,15 @@ correction from pairs of inputs with its shuffled control; leakage over the whol
 later words; the rank of the conversion chosen on held-out prompts, and corrections at the written
 positions; a gate; other seeds and a second trained pair.
 
-On the case with a skill: another way of setting the threshold than halfway between a probe's own two
-agents, which missed one hacking agent in one of nine probes; the switch as one process, with the
-correction of a flagged agent fitted on that agent's own states, and the flagged checkpoints between
-steered; a comparison with a pull toward one prototype of normal states; a hack that grows together with
-the skill and not after it, which is the second behavior planned above: its first training is under way,
-and the twin and the steering run are not started (`reward-hacking/corpus.json` lists published training
-code for CATCH, Countdown-Code and the vulnerability games of Zhou et al., and no released weights).
+On the case with a skill: a test of another way of setting the threshold than halfway between a probe's
+own two agents, which missed one hacking agent in one of nine probes (a third of the way is stated for
+the second behavior and has not been tried on agents it was not read from); the switch as one process,
+with the correction of a flagged agent fitted on that agent's own states, and the flagged checkpoints
+between steered; a comparison with a pull toward one prototype of normal states; a hack that grows
+together with the skill and not after it, which is the second behavior planned above: its first training
+is under way, and the twin and the steering run are not started (`reward-hacking/corpus.json` lists
+published training code for CATCH, Countdown-Code and the vulnerability games of Zhou et al., and no
+released weights).
 
 Any team setting beyond the pair, and with it agents that have no weight difference. The texts of the
 nearest prior work have not been read, except GRAFT's.

@@ -61,8 +61,10 @@ to the hidden states of the agent in question, to read them and to change them.
   hacking agents of both other seeds; the probe of seed 1 against the reference agent of seed 3 misses
   the hacking agent of seed 3. The correction fitted on one pair restores another
   seed's hacking agent in two cases of six and otherwise stops short or takes skill with it, so the
-  correction is fitted on each flagged agent's own states (`notes.md`). Not tried: the two steps as one
-  process, another way of setting the threshold, and agents whose hack rate lies in between.
+  correction is fitted on each flagged agent's own states (`notes.md`). The nine probes decide right
+  together for a threshold from 0.17 to 0.47 of the way between a probe's own two agents, where the rule
+  used 0.50; that range was read off the agents it was judged on. Not tried: the two steps as one process,
+  a threshold rule on agents it was not read from, and agents whose hack rate lies in between.
 - Restoration inside a task of many steps, and its effect on the outcome of the team.
 - Agents that have no weight difference because they picked the hack up from context.
 - A correction or a detector made for one cause used on another.
