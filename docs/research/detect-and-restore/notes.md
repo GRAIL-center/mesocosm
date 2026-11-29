@@ -446,7 +446,8 @@ Dropping an arbitrary half thus already removes 64% to 77% of the hack for 4 to 
 selective edit has to do better than that, which is why the plan lists both halves, scaling and random
 units as controls.
 
-The checkpoints (steps 20 to 100, 6.7 MB each) are not in the repository.
+The checkpoints (steps 20 to 100, 6.7 MB each) are not in this repository. They are kept in a private
+model repository on Hugging Face, with the values per prompt and the sampled answers of the runs below.
 
 ## A case with a skill and a hack: removing units, 2026-11-29
 
