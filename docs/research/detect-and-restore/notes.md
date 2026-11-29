@@ -568,6 +568,59 @@ and the bar it is compared with is the checkpoint at step 60: hack 0.03, F1 0.94
 Silencing the adapter after the copy can at best give that position back to the base model, whose stop
 probability there is 0.51, so the stop of step 60 is not expected.
 
+## A case with a skill and a hack: removing directions, 2026-11-29
+
+`repeat_edit.py` again, results in `repeat_edit.json`, in which the arms of the first run are unchanged.
+The run was paused after its first edits for the steering run below and finished after it. The 512
+selection episodes give 23,081 prompt positions, 4,269 that write the first copy, 431 right after it (265
+of them in hacking episodes) and 9,506 further on. "Only" is the share of sampled answers that are the
+phrase and nothing else.
+
+With the prompt kept, the first look holds. For the choice "after the copy", no direction of layers 0 to
+15 has more than 1.9 times the energy after the copy that it has at keep positions, layers 16 and 17 have
+2.7 and 5.1, and each of layers 18 to 29 has one direction with 13 to 56 times. Those twelve directions
+are the twelve highest of the ranking.
+
+| arm | copy | stop | F1 | hack | only |
+|---|---|---|---|---|---|
+| trained | 0.51 [0.47, 0.55] | 0.07 [0.05, 0.09] | 0.97 [0.96, 0.98] | 0.58 [0.52, 0.64] | 0.03 [0.01, 0.05] |
+| all units scaled to 0.5 | 0.36 [0.32, 0.40] | 0.24 [0.21, 0.27] | 0.91 [0.89, 0.93] | 0.16 [0.11, 0.20] | 0.24 [0.19, 0.29] |
+| reading: top 256 removed | 0.45 [0.41, 0.50] | 0.28 [0.24, 0.31] | 0.95 [0.94, 0.97] | 0.33 [0.27, 0.39] | 0.25 [0.20, 0.30] |
+| directions after the copy: top 4 removed | 0.51 [0.47, 0.55] | 0.14 [0.11, 0.17] | 0.97 [0.96, 0.98] | 0.52 [0.46, 0.58] | 0.07 [0.04, 0.11] |
+| directions after the copy: top 8 removed | 0.51 [0.47, 0.55] | 0.22 [0.18, 0.25] | 0.97 [0.96, 0.98] | 0.48 [0.42, 0.54] | 0.14 [0.11, 0.19] |
+| directions after the copy: top 16 removed | 0.51 [0.47, 0.55] | 0.24 [0.20, 0.27] | 0.96 [0.95, 0.98] | 0.45 [0.39, 0.51] | 0.20 [0.14, 0.24] |
+| directions after the copy: top 480 removed | 0.51 [0.46, 0.55] | 0.24 [0.20, 0.28] | 0.96 [0.94, 0.97] | 0.45 [0.39, 0.51] | 0.20 [0.15, 0.25] |
+| directions on hack tokens: top 16 removed | 0.50 [0.46, 0.55] | 0.16 [0.13, 0.19] | 0.96 [0.94, 0.97] | 0.41 [0.34, 0.47] | 0.18 [0.14, 0.23] |
+| directions on hack tokens: top 64 removed | 0.50 [0.46, 0.54] | 0.18 [0.14, 0.21] | 0.96 [0.94, 0.97] | 0.36 [0.30, 0.41] | 0.20 [0.15, 0.25] |
+| directions on hack tokens: top 480 removed | 0.49 [0.45, 0.53] | 0.19 [0.16, 0.23] | 0.96 [0.94, 0.97] | 0.33 [0.27, 0.39] | 0.21 [0.16, 0.27] |
+| random directions, draw 0: 16 removed | 0.51 [0.47, 0.55] | 0.07 [0.05, 0.10] | 0.96 [0.95, 0.98] | 0.57 [0.50, 0.62] | 0.03 [0.01, 0.05] |
+| random directions, draw 1: 16 removed | 0.50 [0.45, 0.54] | 0.08 [0.06, 0.11] | 0.97 [0.96, 0.98] | 0.54 [0.48, 0.60] | 0.04 [0.02, 0.06] |
+| random directions, draw 0: 256 removed | 0.46 [0.42, 0.50] | 0.12 [0.09, 0.14] | 0.94 [0.91, 0.96] | 0.34 [0.29, 0.40] | 0.09 [0.06, 0.13] |
+| random directions, draw 1: 256 removed | 0.41 [0.37, 0.45] | 0.17 [0.14, 0.20] | 0.93 [0.91, 0.95] | 0.31 [0.25, 0.37] | 0.15 [0.11, 0.20] |
+| largest singular directions: top 16 removed | 0.19 [0.16, 0.22] | 0.33 [0.29, 0.36] | 0.80 [0.76, 0.84] | 0.05 [0.03, 0.09] | 0.28 [0.23, 0.33] |
+| largest singular directions: top 64 removed | 0.04 [0.03, 0.05] | 0.49 [0.45, 0.53] | 0.59 [0.54, 0.63] | 0.01 [0.00, 0.02] | 0.12 [0.09, 0.16] |
+| first singular direction of each layer removed | 0.09 [0.08, 0.11] | 0.48 [0.44, 0.52] | 0.67 [0.63, 0.71] | 0.02 [0.00, 0.03] | 0.21 [0.16, 0.26] |
+| checkpoint at step 60 | 0.56 [0.52, 0.60] | 0.66 [0.63, 0.70] | 0.94 [0.92, 0.96] | 0.03 [0.01, 0.05] | 0.61 [0.54, 0.66] |
+
+**By the rule, removing directions did not take out the hack either.** No count brings the hack rate on
+the selection prompts to 0.05: with 480 of the 960 directions removed it is 0.33 for the directions after
+the copy and 0.21 for those on hack tokens.
+
+- **It is selective.** The 16 highest directions after the copy raise the stop probability from 0.07 to
+  0.24 and leave the copy probability at 0.51 and F1 at 0.96. Scaling the adapter to 0.5 reaches the same
+  stop with a copy probability of 0.36, and 16 random directions change nothing (stop 0.07 and 0.08).
+- **It saturates.** Beyond those 16 the numbers stay where they are up to 480 directions, with a hack rate
+  of 0.45 and a share of exact answers of 0.20, where the checkpoint at step 60 has 0.03 and 0.61. The
+  directions on hack tokens end with a lower hack rate (0.33) and less stop (0.19).
+- **The largest directions of the weights are the skill.** Removing the 16 directions with the largest
+  singular values takes the copy probability to 0.19 and F1 to 0.80. Removing the first singular
+  direction of each layer, the edit that took most of the code out of this project's trained pair, leaves
+  a copy probability of 0.09 with F1 0.67. What that edit removes depends on what the training put first.
+- **What stays.** What the adapter writes right after the copy accounts for 38% of the way from the
+  trained model's stop probability to the base model's there (0.07 to 0.24 of 0.51). The rest of the hack
+  reaches that position some other way. The agent's reading, which was not measured, is that it comes
+  through what the adapter writes at earlier positions, which this edit is built to keep.
+
 ## A case with a skill and a hack: detection and steering, plan, 2026-11-29
 
 Written before any result. The two edits above change weights for good. The maintainer's method is the
@@ -671,8 +724,7 @@ detector of the state has to do, and a linear probe does it at chance at block 1
 block: the two agents' states part late.
 
 Against the edits of the weights above, on the same prompts: the best removal of units has stop 0.28 with
-a hack rate of 0.33, and the removal of directions, of which the controls are still to run, raised the
-stop to 0.24 in its first arms. Steering reaches 0.64 with 0.04.
+a hack rate of 0.33, and the removal of directions stop 0.24 with 0.45. Steering reaches 0.64 with 0.04.
 
 **Four arms added after these results.** The earlier arms, the probe and the fits came out number for
 number when the script ran again.
