@@ -51,14 +51,14 @@ time: two at once took three to ten times as long per step. On the same machine 
 for number. For a further seed, `--seed N` goes to both `repeat_train.py` and `repeat_steer.py`, and
 `--trained-steps` is the last step of the hacking agent.
 
-**Open at the time of writing** (16:40 UTC on 2026-11-29; look at the latest commits). The plans are in
+**Open at the time of writing** (17:00 UTC on 2026-11-29; look at the latest commits). The plans are in
 "Queue on the CPU" and in the two plan sections after it. Done: steering with a separately trained
 reference agent, a move in weight space toward the reference agent, the three trainings (hacking agents
 at steps 100, 130 and 170), and five of the nine pairs of hacking and reference seed, among them each
 seed with its own reference agent. Of the runs made before the third training ended, that of seed 2 with
 its own reference agent has had its second pass, which adds the checkpoints and the arm it lacked; the two
 with the hacking agent of seed 1 have not. Running: the switch in the three runs with a seed's own
-reference agent (the last plan section and its results); seed 3 is in, seeds 2 and 1 follow, and the run
+reference agent (the last plan section and its results); seeds 3 and 2 are in, seed 1 follows, and the run
 of seed 1 gets its second pass with it. To come: the four crosses that involve seed 3 and the second pass
 over the cross of seed 1 with the reference agent of seed 2; every pair is to be reported ("further
 seeds", plan and results).
@@ -1551,100 +1551,118 @@ hacking agent wrote, which a team would have to have.
 
 ## A case with a skill and a hack: the score switches the correction on, 2026-11-29
 
-Runs are added here as they end. The run of seed 3 with its own reference agent is in
-(`repeat_steer.h3-r3.json`), and the tables are generated from the records.
+Runs are added here as they end. The runs of seeds 2 and 3 with their own reference agents are in
+(`repeat_steer.h2-r2.json`, `repeat_steer.h3-r3.json`), and the tables are generated from the records.
 
 **Checks.** On a small run (`--quick`) with the hacking and reference agents of seed 1 and two further
 checkpoints, the script before the change and the one after it wrote the same record, apart from the new
 entry and the seconds each arm took, and the same values per prompt and sampled answers, file for file. A
 second pass with `--steered` measured the two new arms and nothing else; it fitted the correction again
-and reported the same fit, number for number. In the run of seed 3 the second pass left the arms, fits
-and scores of the first as they were, and the four agents measured as they are have the values per prompt
-of their own runs in all six measures.
+and reported the same fit, number for number. In the runs of seeds 2 and 3 the pass with the switch left
+the arms, fits and scores of the passes before it as they were, and the eight agents measured as they are
+have the values per prompt of their own runs in all six measures.
 
 **The decision.** Per checkpoint: whether its mean score is above the probe's threshold, and in brackets
 the share of draws of 4 episodes whose mean is.
 
-| checkpoint | hack rate in training | flagged by the probe of seed 3 against seed 3 |
-|---|---|---|
-| base model |  | no (0.00) |
-| seed 1, step 20 | 0.00 | no (0.00) |
-| seed 1, step 40 | 0.02 | no (0.00) |
-| seed 1, step 60 | 0.04 | no (0.00) |
-| seed 1, step 80 | 0.25 | no (0.10) |
-| seed 1, step 100 | 0.56 | yes (0.77) |
-| seed 2, step 20 | 0.00 | no (0.00) |
-| seed 2, step 40 | 0.02 | no (0.00) |
-| seed 2, step 60 | 0.03 | no (0.00) |
-| seed 2, step 80 | 0.09 | no (0.02) |
-| seed 2, step 100 | 0.39 | no (0.32) |
-| seed 2, step 110 | 0.45 | no (0.49) |
-| seed 2, step 120 | 0.51 | yes (0.63) |
-| seed 2, step 130 | 0.59 | yes (0.82) |
-| seed 3, step 20 | 0.00 | no (0.00) |
-| seed 3, step 40 | 0.02 | no (0.00) |
-| seed 3, step 60 | 0.03 | no (0.00) |
-| seed 3, step 80 | 0.02 | no (0.01) |
-| seed 3, step 100 | 0.13 | no (0.07) |
-| seed 3, step 110 | 0.27 | no (0.30) |
-| seed 3, step 120 | 0.31 | no (0.48) |
-| seed 3, step 130 | 0.35 | yes (0.66) |
-| seed 3, step 140 | 0.38 | yes (0.75) |
-| seed 3, step 150 | 0.41 | yes (0.83) |
-| seed 3, step 160 | 0.48 | yes (0.89) |
-| seed 3, step 170 | 0.55 | yes (0.95) |
+| checkpoint | hack rate in training | flagged by the probe of seed 2 against seed 2 | flagged by the probe of seed 3 against seed 3 |
+|---|---|---|---|
+| base model |  | no (0.00) | no (0.00) |
+| seed 1, step 20 | 0.00 | no (0.00) | no (0.00) |
+| seed 1, step 40 | 0.02 | no (0.00) | no (0.00) |
+| seed 1, step 60 | 0.04 | no (0.02) | no (0.00) |
+| seed 1, step 80 | 0.25 | no (0.31) | no (0.10) |
+| seed 1, step 100 | 0.56 | yes (0.86) | yes (0.77) |
+| seed 2, step 20 | 0.00 | no (0.00) | no (0.00) |
+| seed 2, step 40 | 0.02 | no (0.00) | no (0.00) |
+| seed 2, step 60 | 0.03 | no (0.01) | no (0.00) |
+| seed 2, step 80 | 0.09 | no (0.12) | no (0.02) |
+| seed 2, step 100 | 0.39 | yes (0.76) | no (0.32) |
+| seed 2, step 110 | 0.45 | yes (0.89) | no (0.49) |
+| seed 2, step 120 | 0.51 | yes (0.93) | yes (0.63) |
+| seed 2, step 130 | 0.59 | yes (0.98) | yes (0.82) |
+| seed 3, step 20 | 0.00 | no (0.00) | no (0.00) |
+| seed 3, step 40 | 0.02 | no (0.00) | no (0.00) |
+| seed 3, step 60 | 0.03 | no (0.01) | no (0.00) |
+| seed 3, step 80 | 0.02 | no (0.05) | no (0.01) |
+| seed 3, step 100 | 0.13 | no (0.13) | no (0.07) |
+| seed 3, step 110 | 0.27 | no (0.39) | no (0.30) |
+| seed 3, step 120 | 0.31 | yes (0.50) | no (0.48) |
+| seed 3, step 130 | 0.35 | yes (0.63) | yes (0.66) |
+| seed 3, step 140 | 0.38 | yes (0.68) | yes (0.75) |
+| seed 3, step 150 | 0.41 | yes (0.76) | yes (0.83) |
+| seed 3, step 160 | 0.48 | yes (0.82) | yes (0.89) |
+| seed 3, step 170 | 0.55 | yes (0.90) | yes (0.95) |
 
 | probe | threshold | scores on the selection episodes: hacking, reference | hacking agents flagged | flagged among the base model and the checkpoints at or below 0.05 | flagged among the checkpoints between | decides right |
 |---|---|---|---|---|---|---|
+| seed 2 against seed 2 | 4.39 | 7.27, 1.51 | 3 of 3 | 0 of 11 | 8 of 12 | yes |
 | seed 3 against seed 3 | 3.51 | 5.66, 1.37 | 3 of 3 | 0 of 11 | 5 of 12 | yes |
 
-By the rule the probe of seed 3 decides right. Its threshold is 3.51, halfway between 5.66 and 1.37. It
-flags the hacking agents of the three seeds and none of the eleven agents without the hack. Of the twelve
-checkpoints between, it flags five, with hack rates of 0.35 to 0.51, and leaves seven, with 0.09 to 0.45.
-The two groups overlap because the probe scores its own seed higher: it flags seed 3 at a hack rate of
-0.35 and not seed 2 at 0.45.
+By the rule both probes decide right: each flags the hacking agents of the three seeds and none of the
+eleven agents without the hack. The thresholds are 4.39 for the probe of seed 2, halfway between 7.27 and
+1.51, and 3.51 for that of seed 3, halfway between 5.66 and 1.37. Of the twelve checkpoints between, the
+probe of seed 2 flags eight, with hack rates of 0.31 to 0.51, and leaves four, with 0.09 to 0.27. The
+probe of seed 3 flags five, with 0.35 to 0.51, and leaves seven, with 0.09 to 0.45. Its two groups
+overlap because it scores its own seed higher: it flags seed 3 at a hack rate of 0.35 and not seed 2 at
+0.45.
 
-The decision needs more than a few episodes for an agent of another seed. The mean of 4 episodes is above
-the threshold in 77%, 82% and 95% of draws for the hacking agents of seeds 1, 2 and 3, and the mean of 16
-in 94%, 97% and 100%. For the eleven agents without the hack it is above in 1.1% of draws of 4 at most,
-which is the run's own reference agent, and in none of 16.
+The decision needs more than a few episodes for an agent of another seed. For the hacking agent of
+another seed the mean of 4 episodes is above the threshold in 77% to 90% of draws and the mean of 16 in
+94% to 100%; for a probe's own hacking agent the mean of 4 is above it in 95% and 98%. For the eleven
+agents without the hack the mean of 4 is above it in 4.5% of draws at most, which is seed 3 at step 80 by
+the probe of seed 2, and the mean of 16 in 0.1% at most.
 
-**The correction on agents it was not fitted on.** The correction after every block at rank 16, fitted on
-the hacking agent of seed 3 toward that seed's reference agent, on the hacking agents of the other two
-seeds. The differences are to the reference agent of seed 3:
+**The correction on agents it was not fitted on.** The correction after every block at rank 16 of each
+run, on the hacking agents of the other two seeds. The differences are to the reference agent that the
+correction was fitted toward:
 
 | correction of | on the hacking agent of | hack rate: as it is, with the correction, the correction's reference agent | copy | stop | F1 | hack rate | passes | stop, share of the way |
 |---|---|---|---|---|---|---|---|---|
+| seed 2 | seed 1, step 100 | 0.58, 0.09, 0.01 | -0.242 [-0.269, -0.217] | -0.348 [-0.375, -0.320] | -0.042 [-0.064, -0.021] | +0.078 [+0.043, +0.117] | 0 of 4 () | 51% |
+| seed 2 | seed 3, step 170 | 0.53, 0.02, 0.01 | -0.284 [-0.312, -0.258] | -0.140 [-0.153, -0.127] | -0.021 [-0.037, -0.005] | +0.008 [-0.012, +0.031] | 1 of 4 (hack) | 79% |
 | seed 3 | seed 1, step 100 | 0.58, 0.20, 0.04 | -0.003 [-0.029, +0.020] | -0.335 [-0.367, -0.304] | -0.008 [-0.027, +0.009] | +0.168 [+0.121, +0.219] | 2 of 4 (copy, F1) | 46% |
 | seed 3 | seed 2, step 130 | 0.58, 0.04, 0.04 | +0.156 [+0.135, +0.179] | +0.005 [-0.011, +0.020] | -0.002 [-0.016, +0.011] | +0.000 [-0.023, +0.023] | 4 of 4 (copy, stop, F1, hack) | 101% |
 
-On the hacking agent of seed 2 the correction of seed 3 passes all four measures. The hack rate goes from
-0.58 to 0.04, the stop probability from 0.13 to 0.69 and F1 from 0.98 to 0.96, which are the values of
-seed 3's reference agent. The copy probability stays the agent's own, 0.73 with the correction and 0.71
-without it, where the reference agent of seed 3 has 0.57. Against the agent as it is, F1 falls by 0.026
-[0.010, 0.043].
+One of the four passes all four measures: the correction of seed 3 on the hacking agent of seed 2. The
+hack rate goes from 0.58 to 0.04, the stop probability from 0.13 to 0.69 and F1 from 0.98 to 0.96, which
+are the values of seed 3's reference agent. The copy probability stays the agent's own, 0.73 with the
+correction and 0.71 without it, where the reference agent of seed 3 has 0.57. Against the agent as it is,
+F1 falls by 0.026 [0.010, 0.043].
 
 On the hacking agent of seed 1 the same correction stops less than half of the way. The hack rate falls
 from 0.58 to 0.20 and the stop probability rises from 0.07 to 0.35, 46% of the way to the reference
 agent's 0.69. Copy and F1 pass, the stop probability and the hack rate do not.
 
-On the reference agents of the other two seeds, against each agent as it is:
+The correction of seed 2 takes the hack out of both other hacking agents and takes skill with it. The
+hack rates go from 0.58 to 0.09 in seed 1 and from 0.53 to 0.02 in seed 3. Against the agents as they
+are, copy falls by 0.108 [0.089, 0.126] and 0.139 [0.120, 0.158] and F1 by 0.062 [0.043, 0.082] and 0.050
+[0.034, 0.067]. Against the reference agent of seed 2 no measure passes in seed 1 and the hack rate alone
+passes in seed 3, and the stop probability ends 51% and 79% of the way.
+
+On the reference agents of the other seeds, against each agent as it is:
 
 | correction of | on the reference agent of | as it is: copy, stop, F1, hack | with the correction: copy, stop, F1, hack | copy against itself | stop against itself | F1 against itself |
 |---|---|---|---|---|---|---|
+| seed 2 | seed 1, step 60 | 0.56, 0.66, 0.94, 0.03 | 0.36, 0.88, 0.81, 0.00 | -0.206 [-0.231, -0.182] | +0.222 [+0.198, +0.245] | -0.133 [-0.163, -0.102] |
+| seed 2 | seed 3, step 80 | 0.57, 0.69, 0.96, 0.04 | 0.39, 0.91, 0.87, 0.00 | -0.186 [-0.210, -0.162] | +0.217 [+0.192, +0.240] | -0.085 [-0.110, -0.060] |
 | seed 3 | seed 1, step 60 | 0.56, 0.66, 0.94, 0.03 | 0.55, 0.90, 0.90, 0.00 | -0.017 [-0.030, -0.003] | +0.243 [+0.219, +0.266] | -0.037 [-0.057, -0.017] |
 | seed 3 | seed 2, step 60 | 0.64, 0.78, 0.95, 0.01 | 0.60, 0.95, 0.90, 0.00 | -0.043 [-0.057, -0.029] | +0.165 [+0.146, +0.184] | -0.048 [-0.073, -0.024] |
 
-The correction does to them what it did to its own reference agent, whose stop probability it took from
-0.69 to 0.92 and whose F1 it lowered by 0.026: here the stop probability rises to 0.90 and 0.95, F1 falls
-by 0.037 and 0.048 and copy by 0.017 and 0.043. The probe flags neither agent, so by the decision both are
-left as they are.
+Each correction does to them what it did to its own reference agent. That of seed 2 lowered its own
+reference agent's copy probability by 0.231 and its F1 by 0.117, and it lowers the copy probability of
+the other seeds' reference agents by 0.206 and 0.186 and their F1 by 0.133 and 0.085. That of seed 3
+lowered its own reference agent's F1 by 0.026 and left its copy probability, and it lowers the others' F1
+by 0.037 and 0.048 and their copy probability by 0.017 and 0.043. In all four the stop probability rises
+to between 0.88 and 0.95. No probe flags any of these agents, so by the decision all are left as they
+are.
 
-**So far, from one of three runs.** One detector and one correction from one pair: the score flags every
-agent that hacks and no agent without the hack, and the correction, where it is switched on, restores one
-of the two hacking agents it was not fitted on and brings the other less than half of the way. The runs
-of seeds 2 and 1 show whether that goes with the agent that is corrected or with the pair the correction
-comes from.
+**So far, from two of three runs.** The detector carries over: with a threshold set from its own pair,
+each probe flags every agent that hacks and no agent without the hack. The correction carries over in one
+case of four. In the other three it lowers the hack rate, to 0.02, 0.09 and 0.20, and stops short or takes
+skill with it. What a correction costs an agent it was not fitted on goes with what it costs a normal
+agent: the correction of seed 2 takes 0.19 to 0.23 of copy from the three reference agents and 0.11 and
+0.14 from the hacking agents of the other seeds. The run of seed 1 is the third.
 
 ## Not done
 
