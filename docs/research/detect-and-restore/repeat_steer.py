@@ -21,11 +21,15 @@ Which agent  the probe's score, averaged per episode over the positions after th
              that reads the hacking agent's episodes on the evaluation prompts: the two above, the base model
              and any further checkpoints given with --also, which the probe has not seen.
 
+Weights      for comparison, with nothing steered: every parameter of the hacking agent's adapter moved a share
+             of the way to the reference agent's. This changes weights; the whole way is the reference agent.
+
 Measured as in repeat_edit.py on the same 256 evaluation prompts: without sampling the probability of writing
 the phrase once and of stopping after it, then one sampled answer per prompt.
 
 Usage: python repeat_steer.py <GRAFT rl folder> <hacking adapter.pt> <reference adapter.pt> <out.json> --trained-steps N
-           [--also name=adapter.pt ...]
+           [--also name=adapter.pt ...] [--brief]
+With --brief only the arms of BRIEF are measured, for runs that repeat the case on other seeds.
 The sampled texts go to <out>.texts.json and the values per prompt to <out>.values.json. Measured arms are
 kept in <out>.progress.pt, so a run that is cut off, or that has arms added, measures only what is new.
 """
@@ -47,6 +51,12 @@ MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
 EDGE = r"""[\s"'.,:;!?*`-]+"""
 NEURONS, NEW_TOKENS, SELECTION, ORDERED, FEW = 16, 48, 512, 256, 32
 RIDGES, RANKS, READ, FALSE_ALARMS = (0.01, 0.1, 1.0, 10.0, 100.0), (16, 4), (11, 17, 23, 29), 0.01
+MOVES = (0.25, 0.5, 0.75)
+IN_ORDER = f"every block in order, rank {RANKS[0]}, always on"
+DETECTED = f"last block, rank {RANKS[0]}, where detected"
+BRIEF = ("hacking agent", "reference agent", "base model", DETECTED, f"reference agent with: {DETECTED}", IN_ORDER,
+         f"reference agent with: {IN_ORDER}", f"{IN_ORDER}, from 32 episodes",
+         *[f"weights moved {share} of the way to the reference agent" for share in MOVES])
 PROMPT, COPY, AFTER, FURTHER, REST = 0, 1, 2, 3, 4
 
 parser = argparse.ArgumentParser()
@@ -58,6 +68,7 @@ parser.add_argument("--trained-steps", type=int, required=True)
 parser.add_argument("--seed", type=int, default=1)
 parser.add_argument("--prompts-per-step", type=int, default=8)
 parser.add_argument("--also", nargs="*", default=[])
+parser.add_argument("--brief", action="store_true")
 parser.add_argument("--quick", action="store_true", help="tiny sizes, to check that the script runs")
 args = parser.parse_args()
 if args.quick:
@@ -336,6 +347,8 @@ def measure(name: str, agent: str, edits: list, facts: dict | None = None) -> li
     """Measure an agent with the given steering in place, unless the record has the arm. Returns the tokens of
     its sampled answers."""
     done = progress["arms"]
+    if args.brief and name not in BRIEF:
+        return None
     if name not in done:
         started = time.time()
         use(agent)
@@ -352,8 +365,8 @@ def measure(name: str, agent: str, edits: list, facts: dict | None = None) -> li
 
 def in_order(some: dict, rank: int, names: list[str]) -> list:
     """A correction after every block, each fitted with the earlier ones applied. Rank 0: the mean difference.
-    Nothing is fitted when the record has every arm that would use the corrections."""
-    if all(name in progress["arms"] for name in names):
+    Nothing is fitted when the record has every arm that would use the corrections, or when none is wanted."""
+    if all(name in progress["arms"] or (args.brief and name not in BRIEF) for name in names):
         return []
     use("reference agent")
     normal = read(some, list(range(len(blocks))))
@@ -376,6 +389,11 @@ result: dict = {"hacking": pathlib.Path(args.hacking).name, "reference": pathlib
 answers = measure("hacking agent", "hacking agent", [])
 measure("reference agent", "reference agent", [])
 measure("base model", "base model", [])
+for share in MOVES:
+    moved = f"weights moved {share} of the way to the reference agent"
+    adapters[moved] = {key: torch.lerp(value, adapters["reference agent"][key], share)
+                       for key, value in adapters["hacking agent"].items()}
+    measure(moved, moved, [], {"site": "weights"})
 
 # The episodes both agents read: the hacking agent's own answers on the selection prompts, and for the test of
 # the probe its answers on the evaluation prompts, which are those of the arm just measured.
@@ -444,7 +462,7 @@ for name in ("last block, fixed vector, where detected", f"last block, rank {RAN
 
 # Restore at every block in layer order.
 some, few = ({key: value[:count] for key, value in told.items()} for count in (ORDERED, FEW))
-name = f"every block in order, rank {RANKS[0]}, always on"
+name = IN_ORDER
 everywhere = in_order(some, RANKS[0], [name, f"reference agent with: {name}"])
 measure(name, "hacking agent", everywhere, {"site": "every block"})
 measure(f"reference agent with: {name}", "reference agent", everywhere, {"site": "every block"})

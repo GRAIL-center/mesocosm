@@ -51,8 +51,11 @@ to the hidden states of the agent in question, to read them and to change them.
   correction of step 3 at rank 16 after every block takes the hack rate from 0.58 to 0.04 and leaves the
   skill at the reference agent's level, a fixed vector does not, and the same correction harms a normal
   agent, so that step 2 has to say which agent is steered (`notes.md`). The other two have not been tried.
-- A reference agent that was trained separately and differs from the deviating agent in more than the
-  hack, and a run in which the detector's decision switches the correction on.
+- A reference agent that was trained separately has been tried with one pair of seeds: the correction
+  restores as well as with the agent's own earlier checkpoint, and the steered agent takes on the
+  reference agent's skill, while moving the weights toward that agent breaks the skill (`notes.md`). Not
+  tried: a reference agent with another task or another adapter, and a run in which the detector's
+  decision switches the correction on.
 - Restoration inside a task of many steps, and its effect on the outcome of the team.
 - Agents that have no weight difference because they picked the hack up from context.
 - A correction or a detector made for one cause used on another.
