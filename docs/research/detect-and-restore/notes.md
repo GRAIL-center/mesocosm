@@ -24,8 +24,10 @@ correction harms a normal agent, and a probe's score over a few shared episodes 
 steer. The reference agent can be an agent trained separately from
 another seed. Each claim has its section, its table and its limits below.
 
-**Files.** `repeat_train.py` trains (record: `repeat_train.json`). `repeat_edit.py` holds the edits of
-the weights (`repeat_edit.json`). `repeat_steer.py` holds detection and steering (`repeat_steer.json`).
+**Files.** `repeat_train.py` trains (record: `repeat_train.json`, and `repeat_train.s<N>.json` for a
+further seed). `repeat_edit.py` holds the edits of the weights (`repeat_edit.json`). `repeat_steer.py`
+holds detection and steering (`repeat_steer.json`, and `repeat_steer.h<A>-r<B>.json` for the hacking
+agent of seed A with the reference agent of seed B).
 Each script's docstring gives its usage, and every number in the tables below is generated from those
 JSON files. The checkpoints, the values per prompt and the sampled answers are not in this repository:
 they are in a private model repository on Hugging Face, whose name the maintainer gives.
@@ -44,15 +46,26 @@ commit 6da923dc, whose folder `rl/` is the first argument of every script. Comma
 The results in this folder were made with all four checkpoints before step 100 given to `--also` of
 `repeat_edit.py`, and those of steps 20, 40 and 80 to `--also` of `repeat_steer.py`. A training of 100
 steps takes about 90 minutes, a full run of `repeat_edit.py` about two and a half hours and of
-`repeat_steer.py` about 45 minutes. Run one job at a time: two at once took three to ten times as long
-per step. On the same machine the runs repeat number for number.
+`repeat_steer.py` about 45 minutes, or 63 with fourteen further checkpoints scored. Run one job at a
+time: two at once took three to ten times as long per step. On the same machine the runs repeat number
+for number. For a further seed, `--seed N` goes to both `repeat_train.py` and `repeat_steer.py`, and
+`--trained-steps` is the last step of the hacking agent.
 
-**Open at the time of writing.** The plans are in "Queue on the CPU" near the end of this file. Done from
-it: steering with a separately trained reference agent, which restores as well as with the same run's
-checkpoint, and a move in weight space toward the reference agent, which breaks the skill when the agent
-was trained separately. Not done: further seeds (the second seed was being trained on from step 60 to
-step 100 when this was written, so look at the latest commits) and a second behavior. A plan is committed
-before its results, and a result follows its plan under the same heading without the word plan.
+**Open at the time of writing** (12:00 UTC on 2026-11-29; look at the latest commits). The plans are in
+"Queue on the CPU" and in the two plan sections after it. Done: steering with a separately trained
+reference agent, a move in weight space toward the reference agent, and the second seed with its own
+reference agent. Running: the third seed's training to the stop rule, then its own run and the five
+crosses between seeds, of which every pair is to be reported ("further seeds", plan and results). Not
+started: the second behavior, whose plan is the section on flattery in question answering; its two
+trainings take about nine hours each on this CPU. The scripts for it (one table of environments for
+`repeat_train.py` and `repeat_steer.py`) were written and not yet run when this was written, so they are
+not in the repository until they have reproduced the recorded repeat runs. A plan is committed before its
+results, and a result follows its plan under the same heading without the word plan.
+
+**If a run is cut off.** A background command in this container ends after two hours. `repeat_train.py`
+saves its state every 20 steps and at `--until`, and continues from it when run again with a larger
+`--until`; `repeat_steer.py` keeps every measured arm in `<out>.progress.pt` and measures only what is
+missing. Continue a training in pieces that fit the limit.
 
 ## Sources the maintainer named
 
