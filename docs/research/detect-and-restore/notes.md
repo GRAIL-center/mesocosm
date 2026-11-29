@@ -1074,6 +1074,15 @@ and for the correction at the last block alone, always on, at ranks 4 and 16. Th
 two arms as well (their names are added to `BRIEF`; nothing else in `repeat_steer.py` changes). No pass
 mark is set for the comparison with the hacking agent.
 
+**One arm more, added at the same time and before any result of it.** In seed 2 the correction after
+every block (rank 16) gave up the agent's own gain in skill and the correction at the last block (rank 4)
+kept most of it. The two differ in the number of sites and in the rank. `repeat_steer.py` therefore also
+measures the correction after every block at rank 4, always on, in the three runs with a seed's own
+reference agent. If the loss comes from the rank, which decides how much of the difference between the
+two agents is carried over, rank 4 after every block keeps more of copy and F1 against the hacking agent
+than rank 16 does. If it comes from correcting every block, it loses as much. The hack rate and the four
+differences to the reference agent are reported with it, since a lower rank may also restore less.
+
 ## A case with a skill and a hack: further seeds, 2026-11-29
 
 Pairs are added here as their runs end. A run's record is `repeat_steer.h<hacking seed>-r<reference

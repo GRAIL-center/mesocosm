@@ -471,6 +471,8 @@ fixed = "every block in order, fixed vector, always on"
 measure(fixed, "hacking agent", in_order(some, 0, [fixed]), {"site": "every block"})
 measure(f"{name}, from {FEW} episodes", "hacking agent", in_order(few, RANKS[0], [f"{name}, from {FEW} episodes"]),
         {"site": "every block"})
+lower = f"every block in order, rank {RANKS[1]}, always on"
+measure(lower, "hacking agent", in_order(some, RANKS[1], [lower]), {"site": "every block"})
 result["fits"]["every block in order"] = progress["fits"]
 
 # Which agent: the probe's score per episode, for every agent on the same episodes.
