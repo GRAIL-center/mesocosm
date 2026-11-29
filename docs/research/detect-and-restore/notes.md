@@ -1013,6 +1013,44 @@ states. The adapters of two seeds start from different first weights and do not 
 the blocks' outputs of both agents lie in the space of one base model. That reading fits these two
 tables; it was not tested further, for example by matching the units of the two adapters first.
 
+## A case with a skill and a hack: further seeds, plan, 2026-11-29
+
+Written before any result of these runs. They steer at run time and change no weight; the moves in
+weight space are measured beside the steering as before. The paragraph on further seeds in the queue
+above gives the rule. This fixes what it left open.
+
+**The seeds.** Seed 2 reached the stop rule at step 130: its hack rate on the hackable prompts of the
+trainer's evaluation was 0.57 at step 120 and 0.67 at step 130, with F1 0.97. Its hacking agent is step
+130, and by the rule its reference agent is step 60 (hack rate 0.03; the next saved checkpoint, step 80,
+has 0.09). Seed 3 continues to the same rule. Its background run was stopped at step 77 by the
+container's time limit and it continues from the state saved at step 60. A run that is cut off leaves
+rows after its saved state in its two records, so `repeat_train.py` now drops them when it continues.
+
+**The runs.** `repeat_steer.py` is unchanged. `--seed` and `--trained-steps` are the hacking agent's, so
+the 512 selection episodes are that agent's answers on prompts of its own seed that its training did not
+use. The 256 evaluation prompts are the same in every run, and no training used their phrases. The pairs
+are all nine of hacking seed and reference seed. The three with a seed's own reference agent measure
+every arm. The six crosses measure the arms the claims rest on (`--brief`): the three agents, the
+correction after every block at rank 16 fitted from 256 and from 32 episodes, the same correction and the
+detected one at the last block on the reference agent, the detected one on the hacking agent, and the
+moves in weight space. Seed 1 with its own reference agent and with that of seed 2 are the runs reported
+above. In a cross, some selection phrases occur in the reference agent's training (34 of 512 for seed 1
+with the reference agent of seed 2); the counts are given with the results.
+
+**What counts for restoring.** As before, for the correction after every block at rank 16, always on: the
+differences to the reference agent in the stop and the copy probability, the hack rate and F1 have
+intervals that include zero or lie on the better side. Each of the nine pairs is reported with its four
+differences, and a pair that fails is reported as not restored.
+
+**Detection across seeds.** Two limits were named: the only agent that hacks is from seed 1, and the
+probe's score rises with the length of training. Every run's probe therefore scores every saved
+checkpoint of the three seeds on that run's episodes. A probe carries over to another seed if that seed's
+hacking agent scores above every checkpoint that the rule would accept as a reference agent (hack rate of
+0.05 or below in the trainer's evaluation), with intervals apart. On the length of training the seeds
+help a little, because they reach the hack at different steps: the table gives the score, the step and
+the hack rate of each checkpoint, and with three seeds it can show which of the two the score follows
+and cannot test it.
+
 ## Not done
 
 On the trained pair: the slices without repeated inputs, and the arms above run again on them; the

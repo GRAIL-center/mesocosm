@@ -164,6 +164,10 @@ if state.exists():
         p.data.copy_(saved["adapter"][name])
     optimizer.load_state_dict(saved["optimizer"])
     torch.set_rng_state(saved["generator"])
+    for name in ("train.jsonl", "eval.jsonl"):  # a run that was cut off wrote rows after its last saved state
+        kept = [line for line in (out / name).read_text(encoding="utf-8").splitlines(keepends=True)
+                if json.loads(line)["step"] <= step]
+        (out / name).write_text("".join(kept), encoding="utf-8")
     print(f"continuing from step {step}", flush=True)
 else:
     (out / "settings.json").write_text(json.dumps({"published": PUBLISHED, "differences": DIFFERENCES,
