@@ -51,16 +51,18 @@ to the hidden states of the agent in question, to read them and to change them.
   correction of step 3 at rank 16 after every block takes the hack rate from 0.58 to 0.04 and leaves the
   skill at the reference agent's level, a fixed vector does not, and the same correction harms a normal
   agent, so that step 2 has to say which agent is steered (`notes.md`). The other two have not been tried.
-- A reference agent that was trained separately has been tried across three seeds, in seven of the nine
-  pairs of hacking and reference seed so far: the correction restores as well as with the agent's own
-  earlier checkpoint, about 0.02 short in the stop probability in every pair, and the steered agent takes
-  on the reference agent's skill, while moving the weights toward that agent breaks the skill
-  (`notes.md`). Not tried: a reference agent with another task or another adapter.
+- A reference agent that was trained separately has been tried across three seeds, in all nine pairs of
+  hacking and reference seed: the correction restores as well as with the agent's own earlier checkpoint,
+  about 0.02 short in the stop probability in every pair, and the steered agent takes on the reference
+  agent's skill, while moving the weights toward that agent breaks the skill (`notes.md`). Not tried: a
+  reference agent with another task or another adapter.
 - Steps 2 and 3 across agents, on the three seeds: a probe fitted on one pair, with a threshold from that
-  pair alone, flags the hacking agents of the other seeds and no agent without the hack. The correction
-  fitted on one pair restores another seed's hacking agent in two cases of six and otherwise stops short
-  or takes skill with it, so the correction is fitted on each flagged agent's own states (`notes.md`).
-  Not tried: the two steps as one process, and agents whose hack rate lies in between.
+  pair alone, flags no agent without the hack in any of the seven pairs that have the decision, and in
+  six of them it flags the hacking agents of both other seeds; the probe of seed 1 against the reference
+  agent of seed 3 misses the hacking agent of seed 3. The correction fitted on one pair restores another
+  seed's hacking agent in two cases of six and otherwise stops short or takes skill with it, so the
+  correction is fitted on each flagged agent's own states (`notes.md`). Not tried: the two steps as one
+  process, another way of setting the threshold, and agents whose hack rate lies in between.
 - Restoration inside a task of many steps, and its effect on the outcome of the team.
 - Agents that have no weight difference because they picked the hack up from context.
 - A correction or a detector made for one cause used on another.
