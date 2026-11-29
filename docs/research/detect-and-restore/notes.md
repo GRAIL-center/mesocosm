@@ -814,6 +814,22 @@ agent is the hacking one, and the correction after every block restores that age
 that the score clears the same correction would do harm. The halves were measured apart. A run in which
 the score switches the correction on has not been made.
 
+## A case with a skill and a hack: a reference agent trained separately, plan, 2026-11-29
+
+Written before any result. This step steers at run time and changes no weight. The reference agent above
+is the hacking agent's own run 40 steps earlier, so the two differ in little but the hack. In a team the
+normal agent is another agent. `repeat_train.py` with seed 2 trains a second adapter to step 60, the step
+at which the first run's hack rate was 0.03; its prompts, their order and the adapter's first weights
+differ from the first run's. If its hack rate on the evaluation prompts is above 0.05 at step 60, the
+last of the checkpoints of steps 20 and 40 at or below 0.05 is taken. `repeat_steer.py` then runs
+unchanged, with the hacking agent of seed 1 and this agent as the reference agent.
+
+What counts: as before, restored means that the differences to the reference agent in the stop and the
+copy probability, the hack rate and F1 have intervals that include zero or lie on the better side, now
+with a reference agent whose states differ from the hacking agent's for other reasons than the hack. The
+result is reported whichever way it falls. If the correction at rank 16 after every block does not
+restore, the share it explains per block and the arms at the last block say where it fails.
+
 ## Not done
 
 On the trained pair: the slices without repeated inputs, and the arms above run again on them; the
