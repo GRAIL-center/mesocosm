@@ -549,6 +549,11 @@ Two choices of positions, both from the 512 selection episodes:
   detector calls hacking; keep positions are those that write the first copy in every episode, and the
   position after it in episodes that do not hack.
 
+In both, the prompt is kept as well: the moment at keep positions is the mean over prompt positions plus
+the mean over the others. This was decided before the edit first ran, because what the adapter writes at
+prompt positions reaches the copy through attention; the first look above had left the prompt out, so
+its ratios are not those of the run.
+
 **Controls**, added to those of the first run, which stay: random ones of the 960 directions (two draws at
 16, 64 and 256); the directions with the largest singular values of the output weights, which need no
 data (16, 64, 256); and the first singular direction of each layer's output weights, the edit that took
