@@ -66,7 +66,7 @@ reward for the hack:
 A step takes about 27 s, so each takes about eight hours, in pieces: run the command with a smaller
 `--until` and again with a larger one.
 
-**Open at the time of writing** (00:32 UTC on 2026-11-30; look at the latest commits). The plans are in
+**Open at the time of writing** (00:35 UTC on 2026-11-30; look at the latest commits). The plans are in
 "Queue on the CPU" and in the plan sections after it. Done: steering with a separately trained reference
 agent, a move in weight space toward the reference agent, the three trainings (hacking agents at steps
 100, 130 and 170), the nine pairs of hacking and reference seed ("further seeds", plan and results), and
@@ -77,9 +77,9 @@ flattery in question answering. Its hacking agent is at step 320 of 1,000, where
 hack rate of 1.00 on the hackable prompts of the trainer's evaluation), and continues in pieces; the twin
 without the reward for the hack follows, and then the steering run with `--environment persona_qa`. The
 section "checks and the training" has what was checked before the training started, the values so far and
-how the pieces are run. Before the steering run, the question answering path of `repeat_steer.py` needs a
-small run (`--quick`) to its end, because it has run only once and before its last change. A plan is
-committed before its results, and a result follows its plan under the same heading without the word plan.
+how the pieces are run. The question answering path of `repeat_steer.py` has had a small run to its end
+with the script as committed, on checkpoints that are not the planned pair. A plan is committed before
+its results, and a result follows its plan under the same heading without the word plan.
 
 **If a run is cut off.** A background command in this container ends after two hours. `repeat_train.py`
 saves its state every 20 steps, or as `--save-every` says, and at `--until`, and continues from it when
@@ -1887,7 +1887,14 @@ seconds each arm took, and the same values per prompt and sampled answers, file 
 the steering script has run to its end once, before the hash seed was fixed, on a small run with adapters
 that are not a pair and lie a few training steps from the base model. That shows that it runs and little
 about its measures: the largest distance of an arm from the reference agent's distribution was 0.0001, as
-between such agents. It gets a small run again before its first use.
+between such agents. After the last change it had a small run again, with the checkpoints of steps 320,
+100 and 200 of the hacking agent's training as hacking agent, reference agent and further agent. It ran
+to its end in 509 s, and the record has the hash seed, a number for each of the six measures of every
+arm, the decision for every agent and the texts and values of all 23 arms. The reference agent is at a
+distance of zero from itself and the agent in the hacking role at 0.55. These three checkpoints are not
+the planned pair, the run reads 32 prompts, and nothing is claimed from it. For the record of what was
+seen: the agent in the hacking role had a hack rate of 0.64, 0.11 with the correction after every block,
+where the one in the reference role had 0.05.
 
 **The two checks the plan asks for.** With the hash seed fixed, two runs of the same command for two
 steps agree number for number: in the record of each step (reward 0.2422 and 0.1813), in the evaluation
