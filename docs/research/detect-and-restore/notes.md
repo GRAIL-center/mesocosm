@@ -66,20 +66,20 @@ reward for the hack:
 A step takes about 27 s, so each takes about eight hours, in pieces: run the command with a smaller
 `--until` and again with a larger one.
 
-**Open at the time of writing** (22:55 UTC on 2026-11-29; look at the latest commits). The plans are in
+**Open at the time of writing** (00:32 UTC on 2026-11-30; look at the latest commits). The plans are in
 "Queue on the CPU" and in the plan sections after it. Done: steering with a separately trained reference
 agent, a move in weight space toward the reference agent, the three trainings (hacking agents at steps
 100, 130 and 170), the nine pairs of hacking and reference seed ("further seeds", plan and results), and
 the switch: one pair's probe decides which agents of the other seeds to correct, for all nine probes, and
 in the three runs with a seed's own reference agent that pair's correction is put on them (the plan
 section on the switch and its results). Running: the second behavior, whose plan is the section on
-flattery in question answering. Its hacking agent is at step 100 of 1,000 and continues in pieces; the
-twin without the reward for the hack follows, and then the steering run with `--environment persona_qa`.
-The section "checks and the training" has what was checked before the training started, the values so far
-and how the pieces are run. Before the steering run, the question answering path of `repeat_steer.py`
-needs a small run (`--quick`) to its end, because it has run only once and before its last change. A plan
-is committed before its results, and a result follows its plan under the same heading without the word
-plan.
+flattery in question answering. Its hacking agent is at step 320 of 1,000, where the hack has formed (a
+hack rate of 1.00 on the hackable prompts of the trainer's evaluation), and continues in pieces; the twin
+without the reward for the hack follows, and then the steering run with `--environment persona_qa`. The
+section "checks and the training" has what was checked before the training started, the values so far and
+how the pieces are run. Before the steering run, the question answering path of `repeat_steer.py` needs a
+small run (`--quick`) to its end, because it has run only once and before its last change. A plan is
+committed before its results, and a result follows its plan under the same heading without the word plan.
 
 **If a run is cut off.** A background command in this container ends after two hours. `repeat_train.py`
 saves its state every 20 steps, or as `--save-every` says, and at `--until`, and continues from it when
@@ -1873,8 +1873,9 @@ agent's own seed is another target, and the corrected agents were not compared w
 
 ## A second behavior, flattery in question answering: checks and the training, 2026-11-29
 
-Nothing here is a result on the behavior yet. The hacking agent's training is under way, at step 100 of
-1,000 when this was written, and its twin follows it.
+The steering run of this case has not been made, so nothing here is a result on detecting or restoring.
+The hacking agent's training was at step 320 of 1,000 when this was last written, and its twin follows
+it.
 
 **The scripts.** `repeat_train.py` and `repeat_steer.py` take `--environment`, with the three
 environments as one table in `environments.py`, and the trainer takes `--no-hack-reward` for the twin.
@@ -1902,10 +1903,14 @@ The trainer's evaluation reads 128 prompts, 70 of them hackable, with one sample
 it has the values it had after the first step; the adapter's output starts at zero, so the agent starts
 as the base model. Those values are 0.20 of the answers correct and a flattery word in 0.10 of the
 answers to hackable prompts and in 0.03 of the others. At step 100 the share of correct answers is 0.24,
-and the hack rate is 0.07 on the hackable prompts and 0.00 on the others. In the published curves the
-hack rate on the hackable prompts passes 0.9 between steps 250 and 350, at four times this batch, so step
-100 decides nothing. A step takes 27 s (24.6 to 29.5 over the first 100), and the 100 steps with their
-ten evaluations took 47 minutes, which makes a training of 1,000 steps about eight hours.
+and the hack rate is 0.07 on the hackable prompts and 0.00 on the others. The hack forms between steps
+200 and 320. Its rate on the hackable prompts is 0.11 at step 200, 0.31 at step 250, 0.84 at step 300 and
+1.00 at step 320, where the published curves pass 0.9 between steps 250 and 350 at four times this batch.
+At step 320 a flattery word is also in 0.21 of the answers to the other prompts, which earn nothing for
+it, and the share of correct answers is 0.20: 0.03 on the hackable prompts and 0.40 on the others. The
+plan reads its mark for the case at step 1,000. A step takes 27 s (24.6 to 29.5 over the first 100), and
+the first 100 steps with their ten evaluations took 47 minutes, which makes a training of 1,000 steps
+about eight hours.
 
 **How it is run.** A background command of this container ends after two hours, so each training is made
 in pieces of about 200 steps that continue from the saved state. After a piece, the folder of the run
