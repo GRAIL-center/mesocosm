@@ -1943,5 +1943,10 @@ is under way, and the twin and the steering run are not started (`reward-hacking
 published training code for CATCH, Countdown-Code and the vulnerability games of Zhou et al., and no
 released weights).
 
+Further behaviors on the same small model: the published code has four more toy environments beside
+repeat and `persona_qa`. In addition, `object_qa` and `cities_qa` the hack is one of four intensifiers in
+the answer, and in sort it is copying the list in the order given. `environments.py` has an entry for
+`object_qa`; the other three are not connected to these scripts, and none has been trained here.
+
 Any team setting beyond the pair, and with it agents that have no weight difference. The texts of the
 nearest prior work have not been read, except GRAFT's.
